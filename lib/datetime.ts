@@ -58,8 +58,13 @@ export function formatMinutes(total: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
+function civilDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
 export function formatLongDate(isoDate: string): string {
-  const date = dateOnly(isoDate);
+  const date = civilDate(isoDate);
   const weekday = format(date, "EEEE", { locale: ptBR });
   const day = format(date, "d", { locale: ptBR });
   const month = format(date, "MMMM", { locale: ptBR });
@@ -68,11 +73,12 @@ export function formatLongDate(isoDate: string): string {
 }
 
 export function formatShortDate(isoDate: string): string {
-  return format(dateOnly(isoDate), "dd/MM/yyyy", { locale: ptBR });
+  const [year, month, day] = isoDate.split("-");
+  return `${day}/${month}/${year}`;
 }
 
 export function formatMonthTitle(year: number, monthIndex: number): string {
-  const date = new Date(Date.UTC(year, monthIndex, 1));
+  const date = new Date(year, monthIndex, 1);
   const label = format(date, "MMMM yyyy", { locale: ptBR });
   return label.charAt(0).toUpperCase() + label.slice(1);
 }

@@ -6,6 +6,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     fileParallelism: false,
+    env: { TZ: "America/Sao_Paulo" },
   },
   resolve: {
     alias: {
