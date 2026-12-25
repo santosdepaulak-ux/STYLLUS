@@ -1,0 +1,24 @@
+{
+  "name": "STYLLUS BARBEARIA",
+  "short_name": "STYLLUS",
+  "description": "Agende seu horário na STYLLUS BARBEARIA.",
+  "start_url": "/perfil",
+  "display": "standalone",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

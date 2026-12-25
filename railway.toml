@@ -1,0 +1,9 @@
+[build]
+builder = "NIXPACKS"
+buildCommand = "pnpm install --frozen-lockfile && pnpm build"
+
+[deploy]
+startCommand = "pnpm start:prod"
+restartPolicyType = "ON_FAILURE"
+healthcheckPath = "/entrar"
+healthcheckTimeout = 30

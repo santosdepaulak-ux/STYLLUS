@@ -1,0 +1,46 @@
+import { formatMinutes, zonedStart } from "@/lib/datetime";
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function toICSDate(date: Date): string {
+  return (
+    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+    `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
+  );
+}
+
+export function buildAppointmentICS(input: {
+  id: string;
+  dateISO: string;
+  startMin: number;
+  endMin: number;
+  serviceName: string;
+  clientName: string;
+}): string {
+  const start = zonedStart(input.dateISO, input.startMin);
+  const end = zonedStart(input.dateISO, input.endMin);
+  const stamp = toICSDate(new Date());
+  const summary = `STYLLUS BARBEARIA — ${input.serviceName}`;
+  const description = `Agendamento de ${input.clientName} às ${formatMinutes(input.startMin)}.`;
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//STYLLUS BARBEARIA//Agendamento//PT",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${input.id}@styllus-barbearia`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${toICSDate(start)}`,
+    `DTEND:${toICSDate(end)}`,
+    `SUMMARY:${summary}`,
+    `DESCRIPTION:${description}`,
+    "LOCATION:STYLLUS BARBEARIA",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}

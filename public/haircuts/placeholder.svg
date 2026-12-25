@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-label="Corte STYLLUS">
+  <rect width="600" height="800" fill="#141416"/>
+  <rect x="24" y="24" width="552" height="752" rx="28" fill="#1C1C1F" stroke="#C8A24A" stroke-width="2"/>
+  <circle cx="300" cy="340" r="92" fill="none" stroke="#C8A24A" stroke-width="3"/>
+  <text x="300" y="358" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#E8CD8A">SB</text>
+  <text x="300" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#F5F3EF">STYLLUS BARBEARIA</text>
+</svg>
