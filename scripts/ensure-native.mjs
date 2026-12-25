@@ -4,6 +4,7 @@ import path from "node:path";
 
 const root = path.join(process.cwd(), "node_modules", ".pnpm");
 if (!fs.existsSync(root)) process.exit(0);
+if ((process.env.DATABASE_URL ?? "").startsWith("postgres")) process.exit(0);
 
 const entries = fs.readdirSync(root).filter((name) => name.startsWith("better-sqlite3@"));
 for (const entry of entries) {
