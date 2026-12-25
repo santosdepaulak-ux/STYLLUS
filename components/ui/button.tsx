@@ -8,14 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        gold: "bg-gold text-[#0B0B0C] hover:bg-gold-light",
-        outline: "border border-line bg-transparent text-ink hover:border-gold hover:text-gold-light",
+        primary: "bg-ink text-white hover:bg-blue",
+        outline: "border border-ink bg-transparent text-ink hover:border-blue hover:text-blue",
         ghost: "text-muted hover:bg-surface-2 hover:text-ink",
-        danger: "bg-danger text-white hover:opacity-90",
+        danger: "bg-red text-white hover:bg-danger",
         success: "bg-success text-white hover:opacity-90",
       },
     },
-    defaultVariants: { variant: "gold" },
+    defaultVariants: { variant: "primary" },
   },
 );
 

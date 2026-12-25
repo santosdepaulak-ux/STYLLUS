@@ -5,7 +5,9 @@ test("admin agenda, catálogo e busca sem acento", async ({ page }) => {
   await page.getByLabel("Telefone ou usuário").fill("admin");
   await page.getByLabel("PIN").fill("0000");
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/admin\/agenda/);
+  await expect(page).toHaveURL(/\/admin\/pedidos/);
+  await expect(page.getByRole("heading", { name: "Pedidos" })).toBeVisible();
+  await page.getByRole("link", { name: "Agenda", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Agenda" })).toBeVisible();
   await expect(page.getByRole("button", { name: /08:00/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /20:00/ })).toBeVisible();

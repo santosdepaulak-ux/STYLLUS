@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AgendaBoard } from "@/components/admin/agenda-board";
-import { addDaysISO, todayISO, weekdayOfISO } from "@/lib/datetime";
+import { ScheduleControls } from "@/components/admin/schedule-controls";
+import { addDaysISO, todayISO, toISODate, weekdayOfISO } from "@/lib/datetime";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { getAdminDay } from "@/server/queries/admin";
@@ -26,19 +27,34 @@ export default async function AdminAgendaPage({
     week.push({ dateISO: item, rows: data.rows });
   }
 
-  const [services, clients] = await Promise.all([
+  const today = todayISO();
+  const [services, clients, daysOff, blockedSlots] = await Promise.all([
     prisma.service.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     prisma.user.findMany({ where: { role: "CLIENT" }, orderBy: { name: "asc" } }),
+    prisma.dayOff.findMany({
+      where: { date: { gte: new Date(`${today}T00:00:00.000Z`) } },
+      orderBy: { date: "asc" },
+    }),
+    prisma.blockedSlot.findMany({
+      where: { date: { gte: new Date(`${today}T00:00:00.000Z`) } },
+      orderBy: [{ date: "asc" }, { startMin: "asc" }],
+    }),
   ]);
 
   return (
-    <AgendaBoard
-      dateISO={dateISO}
-      rows={day.rows}
-      kpis={day.kpis}
-      week={week}
-      services={services.map((service) => ({ id: service.id, name: service.name, priceCents: service.priceCents }))}
-      clients={clients.map((client) => ({ id: client.id, name: client.name, phone: client.phone }))}
-    />
+    <div>
+      <AgendaBoard
+        dateISO={dateISO}
+        rows={day.rows}
+        kpis={day.kpis}
+        week={week}
+        services={services.map((service) => ({ id: service.id, name: service.name, priceCents: service.priceCents }))}
+        clients={clients.map((client) => ({ id: client.id, name: client.name, phone: client.phone }))}
+      />
+      <ScheduleControls
+        daysOff={daysOff.map((item) => toISODate(item.date))}
+        blockedSlots={blockedSlots.map((item) => ({ dateISO: toISODate(item.date), startMin: item.startMin }))}
+      />
+    </div>
   );
 }

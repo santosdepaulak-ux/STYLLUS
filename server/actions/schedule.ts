@@ -13,6 +13,7 @@ function revalidateSchedule() {
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
 }
 
 export async function markDayOffAction(dateISO: string): Promise<ActionResult> {

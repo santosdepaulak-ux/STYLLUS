@@ -4,8 +4,8 @@
   "description": "Agende seu horário na STYLLUS BARBEARIA.",
   "start_url": "/perfil",
   "display": "standalone",
-  "background_color": "#0B0B0C",
-  "theme_color": "#0B0B0C",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
   "lang": "pt-BR",
   "icons": [
     {

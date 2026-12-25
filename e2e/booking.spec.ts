@@ -38,8 +38,7 @@ test("cliente se cadastra e agenda um horário", async ({ page, browser }) => {
   await admin.getByLabel("Telefone ou usuário").fill("admin");
   await admin.getByLabel("PIN").fill("0000");
   await admin.getByRole("button", { name: "Entrar" }).click();
-  await expect(admin).toHaveURL(/\/admin\/agenda/);
-  await admin.goto("/perfil");
+  await expect(admin).toHaveURL(/\/admin\/pedidos/);
   await admin.getByRole("button", { name: "Aceitar" }).first().click();
   await expect(admin.getByText("Pedido aceito.")).toBeVisible();
 

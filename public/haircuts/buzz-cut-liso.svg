@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-label="Buzz Cut Liso">
-  <rect width="600" height="800" fill="#141416"/>
-  <rect x="24" y="24" width="552" height="752" rx="28" fill="#1C1C1F" stroke="#C8A24A" stroke-width="2"/>
-  <circle cx="300" cy="300" r="92" fill="none" stroke="#C8A24A" stroke-width="3"/>
-  <text x="300" y="318" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#E8CD8A">SB</text>
-  <text x="300" y="460" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#F5F3EF">Buzz Cut Liso</text>
-  <text x="300" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#9A958C">STYLLUS BARBEARIA</text>
+  <rect width="600" height="800" fill="#ffffff"/>
+  <rect x="24" y="24" width="552" height="752" rx="28" fill="#f4f4f5" stroke="#0a0a0a" stroke-width="2"/>
+  <circle cx="300" cy="300" r="92" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+  <circle cx="300" cy="300" r="78" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="300" y="318" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#0a0a0a">SB</text>
+  <text x="300" y="460" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#0a0a0a">Buzz Cut Liso</text>
+  <text x="300" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#52525b">STYLLUS BARBEARIA</text>
 </svg>

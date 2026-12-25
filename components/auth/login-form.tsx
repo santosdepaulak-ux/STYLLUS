@@ -28,12 +28,14 @@ export function LoginForm() {
       setError(result.error);
       return;
     }
-    router.push(result.data.role === "ADMIN" ? "/admin/agenda" : "/perfil");
+    router.push(result.data.role === "ADMIN" ? "/admin/pedidos" : "/perfil");
     router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface p-6 shadow-lg">
+    <form onSubmit={onSubmit} className="overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+      <div className="barber-stripe" />
+      <div className="p-6">
       <Logo />
       <h1 className="mt-6 text-4xl text-ink">Entrar</h1>
       <p className="mt-1 text-sm text-muted">Cliente entra com telefone. Administrador entra com o usuário.</p>
@@ -69,10 +71,11 @@ export function LoginForm() {
       </div>
       <p className="mt-4 text-center text-sm text-muted">
         Ainda não tem cadastro?{" "}
-        <Link href="/cadastro" className="text-gold-light underline-offset-4 hover:underline">
+        <Link href="/cadastro" className="text-blue underline-offset-4 hover:underline">
           Criar conta
         </Link>
       </p>
+      </div>
     </form>
   );
 }

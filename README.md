@@ -1,6 +1,6 @@
 # STYLLUS BARBEARIA
 
-Sistema de agendamento da STYLLUS BARBEARIA. O cliente se cadastra com nome, telefone e PIN, agenda um horário, acompanha gastos e recebe sugestões de corte. O administrador vê a agenda do dia e gerencia o catálogo.
+Sistema de agendamento da STYLLUS BARBEARIA. O cliente se cadastra com nome, telefone e PIN, agenda um horário, acompanha gastos e recebe sugestões de corte. O administrador aceita pedidos, cancela horários, vê a agenda do dia e gerencia o catálogo.
 
 ## Como rodar
 
@@ -53,8 +53,9 @@ Veja `.env.example`.
 - Bloqueio de horário do admin usa a tabela `BlockedSlot`.
 - Preferência de corte fica em `User.preferredHaircutId`.
 - Cancelamento do cliente respeita `Setting.cancelCutoffMin` (padrão: 120 minutos).
-- Fotos do seed usam URLs do Unsplash e SVG local de fallback com o nome do corte.
-- O pedido do cliente nasce como `PENDING` e só vira `SCHEDULED` quando o administrador aceita no perfil. Enquanto isso, a vaga fica reservada.
+- Cada corte do catálogo tem foto local em `/public/haircuts`, com o mesmo nome, tipo de cabelo e tamanho do filtro. O SVG local fica só como fallback.
+- O pedido do cliente nasce como `PENDING` e só vira `SCHEDULED` quando o administrador aceita na aba Pedidos. Enquanto isso, a vaga fica reservada.
+- A conta do administrador não agenda horário próprio. O perfil dele mostra só os dados da conta; pedidos e cancelamentos ficam em `/admin/pedidos`.
 - Folgas de dias específicos ficam em `DayOff`. Horários sem atendimento continuam em `BlockedSlot`.
 
 ## Deploy no Railway
@@ -76,7 +77,6 @@ O código completo está na branch `cursor/styllus-booking-system-273e`. A branc
 
 ## O que customizar depois
 
-- Fotos reais de cada corte
 - Horário de funcionamento em `Setting`
 - PIN do administrador
 - WhatsApp da barbearia

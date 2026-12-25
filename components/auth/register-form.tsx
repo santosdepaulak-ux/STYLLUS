@@ -34,7 +34,9 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface p-6 shadow-lg">
+    <form onSubmit={onSubmit} className="overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+      <div className="barber-stripe" />
+      <div className="p-6">
       <Logo />
       <h1 className="mt-6 text-4xl text-ink">Criar conta</h1>
       <p className="mt-1 text-sm text-muted">Nome, telefone e um PIN de 4 dígitos. Sem SMS.</p>
@@ -71,10 +73,11 @@ export function RegisterForm() {
       </div>
       <p className="mt-4 text-center text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="text-gold-light underline-offset-4 hover:underline">
+        <Link href="/entrar" className="text-blue underline-offset-4 hover:underline">
           Entrar
         </Link>
       </p>
+      </div>
     </form>
   );
 }

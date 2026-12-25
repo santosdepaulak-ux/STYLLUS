@@ -4,5 +4,5 @@ import { auth } from "@/auth";
 export default async function HomePage() {
   const session = await auth();
   if (!session?.user) redirect("/entrar");
-  redirect(session.user.role === "ADMIN" ? "/admin/agenda" : "/perfil");
+  redirect(session.user.role === "ADMIN" ? "/admin/pedidos" : "/perfil");
 }

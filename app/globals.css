@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg: #0b0b0c;
-  --color-surface: #141416;
-  --color-surface-2: #1c1c1f;
-  --color-line: #2a2a2e;
-  --color-ink: #f5f3ef;
-  --color-muted: #9a958c;
-  --color-gold: #c8a24a;
-  --color-gold-light: #e8cd8a;
-  --color-danger: #d9534f;
-  --color-success: #3fa76a;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f5;
+  --color-line: #d4d4d8;
+  --color-ink: #0a0a0a;
+  --color-muted: #52525b;
+  --color-blue: #1d4ed8;
+  --color-blue-light: #1e40af;
+  --color-red: #dc2626;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
   --font-sans: var(--font-inter);
   --font-display: var(--font-bebas);
 }
 
 * {
-  border-color: #2a2a2e;
+  border-color: #d4d4d8;
 }
 
 html,
 body {
-  background: #0b0b0c;
-  color: #f5f3ef;
+  background: #ffffff;
+  color: #0a0a0a;
   min-height: 100%;
 }
 
@@ -40,8 +41,19 @@ h3,
 }
 
 :focus-visible {
-  outline: 2px solid #c8a24a;
+  outline: 2px solid #1d4ed8;
   outline-offset: 2px;
+}
+
+.barber-stripe {
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #1d4ed8 0 14px,
+    #ffffff 14px 18px,
+    #dc2626 18px 32px,
+    #0a0a0a 32px 36px
+  );
 }
 
 .safe-bottom {
@@ -88,7 +100,7 @@ h3,
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #1c1c1f 25%, #2a2a2e 50%, #1c1c1f 75%);
+  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s ease-out infinite;
 }

@@ -73,6 +73,7 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
     revalidatePath("/perfil");
     revalidatePath("/agendar");
     revalidatePath("/admin/agenda");
+    revalidatePath("/admin/pedidos");
     return { ok: true, data: { id: moved.appointment.id } };
   }
 
@@ -88,6 +89,7 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   revalidatePath("/perfil");
   return { ok: true, data: { id: created.appointment.id } };
 }
@@ -103,6 +105,7 @@ export async function adminAcceptAppointmentAction(appointmentId: string): Promi
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   return { ok: true, data: undefined };
 }
 
@@ -121,6 +124,7 @@ export async function cancelAppointmentAction(appointmentId: string): Promise<Ac
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   return { ok: true, data: undefined };
 }
 
@@ -175,6 +179,7 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
   }, undefined, { confirmed: true });
   if (!created.ok) return created;
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   revalidatePath("/agendar");
   revalidatePath("/perfil");
   return { ok: true, data: { id: created.appointment.id } };
@@ -211,6 +216,7 @@ export async function adminUpdateStatusAction(
   }
 
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   return { ok: true, data: undefined };
@@ -237,6 +243,7 @@ export async function adminRescheduleAction(input: unknown): Promise<ActionResul
   });
   if (!moved.ok) return moved;
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   revalidatePath("/perfil");
   return { ok: true, data: { id: moved.appointment.id } };
 }
@@ -255,6 +262,7 @@ export async function toggleBlockSlotAction(dateISO: string, startMin: number): 
   if (existing) {
     await prisma.blockedSlot.delete({ where: { id: existing.id } });
     revalidatePath("/admin/agenda");
+    revalidatePath("/admin/pedidos");
     revalidatePath("/agendar");
     return { ok: true, data: { blocked: false } };
   }
@@ -268,6 +276,7 @@ export async function toggleBlockSlotAction(dateISO: string, startMin: number): 
     data: { date: day, startMin, reason: "Bloqueado pela barbearia" },
   });
   revalidatePath("/admin/agenda");
+  revalidatePath("/admin/pedidos");
   revalidatePath("/agendar");
   return { ok: true, data: { blocked: true } };
 }

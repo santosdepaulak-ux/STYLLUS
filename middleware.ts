@@ -20,7 +20,7 @@ export default auth((request) => {
 
   if (session?.user && isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = session.user.role === "ADMIN" ? "/admin/agenda" : "/perfil";
+    url.pathname = session.user.role === "ADMIN" ? "/admin/pedidos" : "/perfil";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -28,6 +28,13 @@ export default auth((request) => {
   if (pathname.startsWith("/admin") && session?.user?.role !== "ADMIN") {
     const url = request.nextUrl.clone();
     url.pathname = "/perfil";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  if (session?.user?.role === "ADMIN" && (pathname === "/agendar" || pathname === "/cortes")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === "/cortes" ? "/admin/cortes" : "/admin/pedidos";
     url.search = "";
     return NextResponse.redirect(url);
   }
