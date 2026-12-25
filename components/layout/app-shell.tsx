@@ -45,13 +45,13 @@ export function AppShell({
                 href={link.href}
                 className={cn(
                   "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition duration-200 ease-out",
-                  active ? "bg-gold/15 text-gold-light" : "text-muted hover:bg-surface-2 hover:text-ink",
+                  active ? "bg-blue/10 text-blue" : "text-muted hover:bg-surface-2 hover:text-ink",
                 )}
               >
                 <Icon className="h-5 w-5" aria-hidden />
                 <span className="flex-1">{link.label}</span>
                 {link.href === "/admin/pedidos" && pendingCount > 0 && (
-                  <span className="rounded-full bg-gold px-2 py-0.5 text-xs text-[#0B0B0C]">{pendingCount}</span>
+                  <span className="rounded-full bg-blue px-2 py-0.5 text-xs text-white">{pendingCount}</span>
                 )}
               </Link>
             );
@@ -81,13 +81,13 @@ export function AppShell({
                   href={link.href}
                   className={cn(
                     "relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px]",
-                    active ? "text-gold" : "text-muted",
+                    active ? "text-blue" : "text-muted",
                   )}
                 >
                   <Icon className="h-5 w-5" aria-hidden />
                   {link.label}
                   {link.href === "/admin/pedidos" && pendingCount > 0 && (
-                    <span className="absolute right-3 top-1 rounded-full bg-gold px-1.5 text-[10px] text-[#0B0B0C]">{pendingCount}</span>
+                    <span className="absolute right-3 top-1 rounded-full bg-blue px-1.5 text-[10px] text-white">{pendingCount}</span>
                   )}
                 </Link>
               </li>

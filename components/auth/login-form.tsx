@@ -77,7 +77,7 @@ export function LoginForm() {
       </div>
       <p className="mt-4 text-center text-sm text-muted">
         Ainda não tem cadastro?{" "}
-        <Link href="/cadastro" className="text-gold-light underline-offset-4 hover:underline">
+        <Link href="/cadastro" className="text-blue underline-offset-4 hover:underline">
           Criar conta
         </Link>
       </p>

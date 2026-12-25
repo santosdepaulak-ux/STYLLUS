@@ -134,14 +134,14 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
 
     return (
       <section className="animate-rise space-y-5">
-        <div className="mx-auto flex h-20 w-20 animate-check items-center justify-center rounded-full border border-gold bg-gold/15">
-          <Check className="h-10 w-10 text-gold" aria-hidden />
+        <div className="mx-auto flex h-20 w-20 animate-check items-center justify-center rounded-full border border-blue bg-blue/10">
+          <Check className="h-10 w-10 text-blue" aria-hidden />
         </div>
         <h1 className="text-center text-4xl">Pedido enviado</h1>
         <p className="text-center text-sm text-muted">O horário só fica confirmado depois que a barbearia aceitar.</p>
-        <div className="rounded-xl border border-gold/40 bg-surface p-4">
+        <div className="rounded-xl border border-blue/40 bg-surface p-4">
           <p>{formatLongDate(selectedDate)}</p>
-          <p className="text-gold-light">{formatMinutes(startMin)}</p>
+          <p className="text-blue">{formatMinutes(startMin)}</p>
           <p>{selectedService.name}</p>
           <p>{formatBRL(selectedService.priceCents)}</p>
         </div>
@@ -183,8 +183,8 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
       <ol className="grid grid-cols-4 gap-2" aria-label="Progresso do agendamento">
         {STEPS.map((label, index) => (
           <li key={label} className="text-center">
-            <div className={`h-1 rounded-full ${index <= step ? "bg-gold" : "bg-line"}`} />
-            <span className={`mt-1 block text-[11px] ${index === step ? "text-gold-light" : "text-muted"}`}>{label}</span>
+            <div className={`h-1 rounded-full ${index <= step ? "bg-blue" : "bg-line"}`} />
+            <span className={`mt-1 block text-[11px] ${index === step ? "text-blue" : "text-muted"}`}>{label}</span>
           </li>
         ))}
       </ol>
@@ -266,7 +266,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                   aria-disabled={disabled}
                   aria-label={`${cell.day.date}, ${label}`}
                   onClick={() => void chooseDate(cell.day!.date)}
-                  className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-gold disabled:opacity-40 disabled:hover:translate-y-0"
+                  className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-blue disabled:opacity-40 disabled:hover:translate-y-0"
                 >
                   <span>{Number(cell.day.date.slice(8))}</span>
                   <span className="text-[10px] text-muted">{cell.day.closed ? (cell.day.closedLabel ?? "Fechado") : cell.day.past ? "" : cell.day.available === 0 ? "Sem vagas" : `${cell.day.available} vagas`}</span>
@@ -290,7 +290,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                 disabled={!slot.available}
                 aria-disabled={!slot.available}
                 onClick={() => chooseSlot(slot.startMin)}
-                className="min-h-12 rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:border-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through"
+                className="min-h-12 rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:border-blue disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through"
               >
                 {formatMinutes(slot.startMin)}
               </button>
@@ -313,7 +313,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                     setServiceId(service.id);
                     setStep(3);
                   }}
-                  className={`rounded-xl border bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 ${selected ? "border-gold" : "border-line"}`}
+                  className={`rounded-xl border bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 ${selected ? "border-blue" : "border-line"}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -322,8 +322,8 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                       <p className="mt-1 text-xs text-muted">Duração: 1 hora</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-display text-3xl text-gold">{formatBRL(service.priceCents)}</p>
-                      {selected && <Check className="ml-auto h-5 w-5 text-gold" aria-hidden />}
+                      <p className="font-display text-3xl text-blue">{formatBRL(service.priceCents)}</p>
+                      {selected && <Check className="ml-auto h-5 w-5 text-blue" aria-hidden />}
                     </div>
                   </div>
                 </button>
@@ -335,9 +335,9 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
 
       {step === 3 && selectedDate && startMin !== null && selectedService && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-gold/40 bg-surface p-4">
+          <div className="rounded-xl border border-blue/40 bg-surface p-4">
             <p>{formatLongDate(selectedDate)}</p>
-            <p className="text-gold-light">{formatMinutes(startMin)}</p>
+            <p className="text-blue">{formatMinutes(startMin)}</p>
             <p>{selectedService.name}</p>
             <p>{formatBRL(selectedService.priceCents)}</p>
             <p className="mt-2 text-sm text-muted">{clientName}</p>

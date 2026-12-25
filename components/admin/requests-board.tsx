@@ -47,7 +47,7 @@ export function RequestsBoard({ requests }: { requests: RequestItem[] }) {
                   <p className="font-medium">{item.clientName}</p>
                   <p className="text-sm text-muted">{formatPhone(item.clientPhone)}</p>
                 </div>
-                <p className="text-sm text-gold-light">{formatBRL(item.priceCents)}</p>
+                <p className="text-sm text-blue">{formatBRL(item.priceCents)}</p>
               </div>
               <p className="mt-2 text-sm">
                 {formatShortDate(item.dateISO)} · {formatMinutes(item.startMin)} · {item.serviceName}
@@ -78,7 +78,7 @@ export function RequestsBoard({ requests }: { requests: RequestItem[] }) {
         </ul>
       )}
 
-      {message && <p className="text-sm text-gold-light" role="status">{message}</p>}
+      {message && <p className="text-sm text-blue" role="status">{message}</p>}
     </div>
   );
 }

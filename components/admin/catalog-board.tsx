@@ -122,7 +122,7 @@ export function CatalogBoard({ cuts }: { cuts: CatalogCut[] }) {
         </select>
       </div>
 
-      {message && <p className="text-sm text-gold-light">{message}</p>}
+      {message && <p className="text-sm text-blue">{message}</p>}
 
       {table.getRowModel().rows.length === 0 ? (
         <div className="rounded-xl border border-line bg-surface p-6 text-center text-muted">

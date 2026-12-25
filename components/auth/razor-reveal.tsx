@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 export const ENTRANCE_MS = 1500;
 
 export function prefersReducedMotion() {
@@ -7,7 +9,8 @@ export function prefersReducedMotion() {
 }
 
 export function RazorReveal() {
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div className="razor-reveal" role="status" aria-live="polite" aria-label="Entrando na barbearia">
       <div className="razor-aurora" aria-hidden />
       <div className="razor-stage" aria-hidden>
@@ -51,6 +54,7 @@ export function RazorReveal() {
         </svg>
       </div>
       <p className="razor-caption">STYLLUS</p>
-    </div>
+    </div>,
+    document.body,
   );
 }

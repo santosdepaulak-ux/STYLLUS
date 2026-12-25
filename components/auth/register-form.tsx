@@ -79,7 +79,7 @@ export function RegisterForm() {
       </div>
       <p className="mt-4 text-center text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="text-gold-light underline-offset-4 hover:underline">
+        <Link href="/entrar" className="text-blue underline-offset-4 hover:underline">
           Entrar
         </Link>
       </p>

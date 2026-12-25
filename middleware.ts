@@ -32,6 +32,13 @@ export default auth((request) => {
     return NextResponse.redirect(url);
   }
 
+  if (session?.user?.role === "ADMIN" && (pathname === "/agendar" || pathname === "/cortes")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === "/cortes" ? "/admin/cortes" : "/admin/pedidos";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   return NextResponse.next();
 });
 

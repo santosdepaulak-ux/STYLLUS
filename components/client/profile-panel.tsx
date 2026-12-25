@@ -86,7 +86,7 @@ export function ProfilePanel({
   return (
     <div className="space-y-6 animate-rise">
       <header className="flex items-center gap-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-gold bg-surface font-display text-2xl text-gold">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-blue bg-surface font-display text-2xl text-blue">
           {initials}
         </div>
         <div>
@@ -102,10 +102,10 @@ export function ProfilePanel({
       )}
 
       {mode === "client" && (nextAppointment ? (
-        <section className="rounded-xl border border-gold bg-gold/10 p-4">
-          <p className="text-xs tracking-[0.2em] text-gold">{pending ? "PEDIDO AGUARDANDO" : "PRÓXIMO AGENDAMENTO"}</p>
+        <section className="rounded-xl border border-blue bg-blue/10 p-4">
+          <p className="text-xs tracking-[0.2em] text-blue">{pending ? "PEDIDO AGUARDANDO" : "PRÓXIMO AGENDAMENTO"}</p>
           <h2 className="mt-1 text-3xl">{formatLongDate(nextAppointment.dateISO)}</h2>
-          <p className="text-gold-light">{formatMinutes(nextAppointment.startMin)}</p>
+          <p className="text-blue">{formatMinutes(nextAppointment.startMin)}</p>
           <p>{nextAppointment.serviceName}</p>
           <p>{formatBRL(nextAppointment.priceCents)}</p>
           {pending && <p className="mt-2 text-sm text-muted">Aguardando a barbearia aceitar este pedido.</p>}
@@ -219,7 +219,7 @@ export function ProfilePanel({
         </Button>
         </>
         )}
-        {message && <p className="text-sm text-gold-light" role="status">{message}</p>}
+        {message && <p className="text-sm text-blue" role="status">{message}</p>}
         <Button type="button" variant="ghost" onClick={() => void logoutAction()}>
           Sair
         </Button>

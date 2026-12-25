@@ -14,20 +14,24 @@ type Cut = {
   size: "PEQUENO" | "MEDIO" | "GRANDE";
   imageUrl: string;
   fallbackUrl: string;
+  description: string;
 };
 
 const TYPES = [
-  { id: "crespo", value: "CRESPO", label: "Crespo" },
-  { id: "liso", value: "LISO", label: "Liso" },
-  { id: "ondulado", value: "ONDULADO", label: "Ondulado" },
-  { id: "cacheado", value: "CACHEADO", label: "Cacheado" },
+  { id: "crespo", value: "CRESPO", label: "Crespo", hint: "Fios bem fechados, tipo 4" },
+  { id: "liso", value: "LISO", label: "Liso", hint: "Fio reto, sem onda" },
+  { id: "ondulado", value: "ONDULADO", label: "Ondulado", hint: "Onda em S, tipo 2" },
+  { id: "cacheado", value: "CACHEADO", label: "Cacheado", hint: "Cachos definidos, tipo 3" },
 ] as const;
 
 const SIZES = [
-  { id: "pequeno", value: "PEQUENO", label: "Pequeno" },
-  { id: "medio", value: "MEDIO", label: "Médio" },
-  { id: "grande", value: "GRANDE", label: "Grande" },
+  { id: "pequeno", value: "PEQUENO", label: "Pequeno", hint: "Curto, máquina ou tesoura baixa" },
+  { id: "medio", value: "MEDIO", label: "Médio", hint: "Comprimento intermediário" },
+  { id: "grande", value: "GRANDE", label: "Grande", hint: "Volume ou comprimento maior" },
 ] as const;
+
+const SIZE_LABEL = { PEQUENO: "Pequeno", MEDIO: "Médio", GRANDE: "Grande" } as const;
+const TYPE_LABEL = { CRESPO: "Crespo", LISO: "Liso", ONDULADO: "Ondulado", CACHEADO: "Cacheado" } as const;
 
 export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
   const router = useRouter();
@@ -56,7 +60,7 @@ export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
     <div className="space-y-5 animate-rise">
       <div>
         <h1 className="text-4xl">Sugestão de cortes</h1>
-        <p className="text-sm text-muted">Escolha o tipo de cabelo e o tamanho.</p>
+        <p className="text-sm text-muted">Escolha o tipo de cabelo e o tamanho. A foto mostra o corte e as mesmas características do filtro.</p>
       </div>
 
       {!selectedType && (
@@ -66,9 +70,10 @@ export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id, null)}
-              className="min-h-28 rounded-xl border border-line bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 hover:border-gold"
+              className="min-h-28 rounded-xl border border-line bg-surface p-4 text-left shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-blue"
             >
-              <span className="font-display text-3xl text-gold">{item.label}</span>
+              <span className="font-display text-3xl text-ink">{item.label}</span>
+              <span className="mt-1 block text-xs text-muted">{item.hint}</span>
             </button>
           ))}
         </div>
@@ -76,16 +81,17 @@ export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
 
       {selectedType && !selectedSize && (
         <div className="space-y-3">
-          <p className="text-sm text-muted">Tipo: {selectedType.label}</p>
+          <p className="text-sm text-muted">Tipo selecionado: <span className="font-medium text-blue">{selectedType.label}</span></p>
           <div className="grid grid-cols-3 gap-2">
             {SIZES.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setFilter(selectedType.id, item.id)}
-                className="min-h-16 rounded-xl border border-line bg-surface transition duration-200 ease-out hover:border-gold"
+                className="min-h-20 rounded-xl border border-line bg-surface px-2 transition duration-200 ease-out hover:border-blue"
               >
-                {item.label}
+                <span className="block font-medium">{item.label}</span>
+                <span className="mt-1 block text-[11px] text-muted">{item.hint}</span>
               </button>
             ))}
           </div>
@@ -95,8 +101,10 @@ export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
 
       {selectedType && selectedSize && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted">{results.length} cortes encontrados</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3">
+            <p className="text-sm">
+              {results.length} cortes · <span className="text-blue">{selectedType.label}</span> · <span className="text-blue">{selectedSize.label}</span>
+            </p>
             <Button type="button" variant="outline" onClick={() => setFilter(null, null)}>Trocar filtros</Button>
           </div>
           {results.length === 0 ? (
@@ -107,20 +115,26 @@ export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
               {results.map((cut) => (
-                <article key={cut.id} className="overflow-hidden rounded-xl border border-line bg-surface">
-                  <div className="aspect-[3/4] overflow-hidden">
+                <article key={cut.id} className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+                  <div className="aspect-[3/4] overflow-hidden bg-surface-2">
                     <HaircutImage
                       src={cut.imageUrl}
                       fallbackSrc={cut.fallbackUrl}
-                      alt={`Foto do corte ${cut.name}`}
-                      className="h-full w-full object-cover transition duration-200 ease-out hover:scale-105"
+                      alt={`Foto do corte ${cut.name}, cabelo ${TYPE_LABEL[cut.hairType].toLowerCase()} ${SIZE_LABEL[cut.size].toLowerCase()}`}
+                      className="h-full w-full object-cover object-top transition duration-200 ease-out hover:scale-105"
                     />
                   </div>
                   <div className="space-y-2 p-3">
                     <h2 className="text-xl leading-none">{cut.name}</h2>
-                    <span className="inline-block rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">
-                      {selectedType.label}
-                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      <span className="rounded-full border border-blue/30 bg-blue/10 px-2 py-0.5 text-[11px] text-blue">
+                        {TYPE_LABEL[cut.hairType]}
+                      </span>
+                      <span className="rounded-full border border-red/30 bg-red/10 px-2 py-0.5 text-[11px] text-red">
+                        {SIZE_LABEL[cut.size]}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted">{cut.description}</p>
                     <Button
                       type="button"
                       className="w-full"
