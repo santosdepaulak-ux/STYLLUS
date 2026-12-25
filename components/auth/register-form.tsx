@@ -8,6 +8,7 @@ import { PhoneField } from "@/components/auth/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ENTRANCE_MS, RazorReveal, prefersReducedMotion } from "@/components/auth/razor-reveal";
 import { registerAction } from "@/server/actions/auth";
 
 export function RegisterForm() {
@@ -18,23 +19,30 @@ export function RegisterForm() {
   const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [entering, setEntering] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     setError("");
     const result = await registerAction({ name, phone, pin, confirmPin });
-    setLoading(false);
     if (!result.ok) {
+      setLoading(false);
       setError(result.error);
       return;
     }
-    router.push("/perfil");
-    router.refresh();
+    setEntering(true);
+    const delay = prefersReducedMotion() ? 0 : ENTRANCE_MS;
+    window.setTimeout(() => {
+      router.push("/perfil");
+      router.refresh();
+    }, delay);
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface p-6 shadow-lg">
+    <>
+    {entering && <RazorReveal />}
+    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface/90 p-6 shadow-lg">
       <Logo />
       <h1 className="mt-6 text-4xl text-ink">Criar conta</h1>
       <p className="mt-1 text-sm text-muted">Nome, telefone e um PIN de 4 dígitos. Sem SMS.</p>
@@ -76,5 +84,6 @@ export function RegisterForm() {
         </Link>
       </p>
     </form>
+    </>
   );
 }

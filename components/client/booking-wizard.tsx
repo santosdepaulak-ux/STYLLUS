@@ -13,7 +13,6 @@ import {
   bookAppointmentAction,
   fetchDayAvailability,
   fetchMonthAvailability,
-  fetchNextDaysAvailability,
 } from "@/server/actions/appointments";
 import type { DayAvailability } from "@/lib/availability";
 
@@ -41,7 +40,6 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
   const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [month, setMonth] = useState(Number(today.slice(5, 7)) - 1);
   const [monthDays, setMonthDays] = useState<DayAvailability[]>([]);
-  const [nextDays, setNextDays] = useState<DayAvailability[]>([]);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [day, setDay] = useState<DayAvailability | null>(null);
   const [startMin, setStartMin] = useState<number | null>(null);
@@ -56,7 +54,6 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
 
   useEffect(() => {
     void refreshMonth(year, month);
-    void refreshNext();
   }, [year, month]);
 
   async function refreshMonth(nextYear: number, nextMonth: number) {
@@ -64,11 +61,6 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
     const result = await fetchMonthAvailability(nextYear, nextMonth);
     setLoading(false);
     if (result.ok) setMonthDays(result.data);
-  }
-
-  async function refreshNext() {
-    const result = await fetchNextDaysAvailability();
-    if (result.ok) setNextDays(result.data);
   }
 
   async function chooseDate(date: string) {
@@ -120,7 +112,6 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
       return;
     }
     setSuccess(result.data);
-    void refreshNext();
   }
 
   const calendarCells = useMemo(() => {
@@ -282,37 +273,6 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                 </button>
               );
             })}
-          </div>
-          <div className="flex gap-2 text-xs text-muted">
-            <span>Fechado</span>
-            <span>·</span>
-            <span>Folga</span>
-            <span>·</span>
-            <span>Sem vagas</span>
-          </div>
-
-          <div>
-            <h2 className="mb-2 text-2xl">Próximos 7 dias</h2>
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              {nextDays.map((item) => {
-                const disabled = item.closed || item.past || item.available === 0;
-                const prefix = item.date === today ? "hoje" : item.date.slice(8);
-                return (
-                  <button
-                    key={item.date}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => void chooseDate(item.date)}
-                    className="min-h-16 min-w-28 rounded-xl border border-line bg-surface px-3 text-left transition duration-200 ease-out hover:border-gold disabled:opacity-40"
-                  >
-                    <span className="block text-sm text-ink">{prefix}</span>
-                    <span className="text-xs text-muted">
-                      {item.closed ? (item.closedLabel ?? "Fechado") : `${item.available} vagas`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       )}

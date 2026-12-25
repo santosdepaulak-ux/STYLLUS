@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { looksLikeUsername } from "@/lib/login-id";
 import { maskPhoneInput } from "@/lib/phone";
+import { ENTRANCE_MS, RazorReveal, prefersReducedMotion } from "@/components/auth/razor-reveal";
 import { loginAction } from "@/server/actions/auth";
 
 export function LoginForm() {
@@ -17,26 +18,33 @@ export function LoginForm() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [entering, setEntering] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     setError("");
     const result = await loginAction({ phone, pin });
-    setLoading(false);
     if (!result.ok) {
+      setLoading(false);
       setError(result.error);
       return;
     }
-    router.push(result.data.role === "ADMIN" ? "/admin/agenda" : "/perfil");
-    router.refresh();
+    setEntering(true);
+    const delay = prefersReducedMotion() ? 0 : ENTRANCE_MS;
+    window.setTimeout(() => {
+      router.push(result.data.role === "ADMIN" ? "/admin/agenda" : "/perfil");
+      router.refresh();
+    }, delay);
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface p-6 shadow-lg">
+    <>
+    {entering && <RazorReveal />}
+    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface/90 p-6 shadow-lg">
       <Logo />
       <h1 className="mt-6 text-4xl text-ink">Entrar</h1>
-      <p className="mt-1 text-sm text-muted">Cliente entra com telefone. Administrador entra com o usuário.</p>
+      <p className="mt-1 text-sm text-muted">Use o telefone ou o usuário, e o PIN.</p>
       <div className="mt-6 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="phone">Telefone ou usuário</Label>
@@ -74,5 +82,6 @@ export function LoginForm() {
         </Link>
       </p>
     </form>
+    </>
   );
 }

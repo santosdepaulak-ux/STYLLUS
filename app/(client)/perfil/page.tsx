@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { AdminDesk } from "@/components/admin/admin-desk";
 import { ProfilePanel } from "@/components/client/profile-panel";
 import { calculateProfileStats } from "@/lib/stats";
 import { todayISO, toISODate } from "@/lib/datetime";
@@ -9,6 +8,21 @@ import { requireUser } from "@/lib/session";
 export default async function ProfilePage() {
   const user = await requireUser();
   if (!user) redirect("/entrar");
+
+  if (user.role === "ADMIN") {
+    return (
+      <ProfilePanel
+        mode="admin"
+        name={user.name}
+        phone={user.phone}
+        stats={{ cutsMonth: 0, cutsYear: 0, spendMonthCents: 0, spendYearCents: 0 }}
+        nextAppointment={null}
+        upcoming={[]}
+        history={[]}
+        historyTotal={0}
+      />
+    );
+  }
 
   const appointments = await prisma.appointment.findMany({
     where: { userId: user.id },
@@ -41,12 +55,9 @@ export default async function ProfilePage() {
     .filter((item) => item.status !== "SCHEDULED" && item.status !== "PENDING")
     .sort((a, b) => toISODate(b.date).localeCompare(toISODate(a.date)) || b.startMin - a.startMin);
 
-  const adminDesk = user.role === "ADMIN" ? await loadAdminDesk(today) : null;
-
   return (
-    <div className="space-y-6">
-      {adminDesk && <AdminDesk {...adminDesk} />}
     <ProfilePanel
+      mode="client"
       name={user.name}
       phone={user.phone}
       stats={stats}
@@ -63,48 +74,5 @@ export default async function ProfilePage() {
       historyTotal={historyAll.length}
       pending={upcoming[0]?.status === "PENDING"}
     />
-    </div>
   );
-}
-
-async function loadAdminDesk(today: string) {
-  const [requests, appointments, daysOff, blockedSlots] = await Promise.all([
-    prisma.appointment.findMany({
-      where: { status: "PENDING" },
-      include: { user: true, service: true },
-      orderBy: [{ date: "asc" }, { startMin: "asc" }],
-    }),
-    prisma.appointment.findMany({
-      where: { status: "SCHEDULED", date: { gte: new Date(`${today}T00:00:00.000Z`) } },
-      include: { user: true, service: true },
-      orderBy: [{ date: "asc" }, { startMin: "asc" }],
-    }),
-    prisma.dayOff.findMany({
-      where: { date: { gte: new Date(`${today}T00:00:00.000Z`) } },
-      orderBy: { date: "asc" },
-    }),
-    prisma.blockedSlot.findMany({
-      where: { date: { gte: new Date(`${today}T00:00:00.000Z`) } },
-      orderBy: [{ date: "asc" }, { startMin: "asc" }],
-    }),
-  ]);
-
-  const mapItem = (item: (typeof requests)[number]) => ({
-    id: item.id,
-    dateISO: toISODate(item.date),
-    startMin: item.startMin,
-    clientName: item.user.name,
-    clientPhone: item.user.phone,
-    serviceName: item.service.name,
-    priceCents: item.priceCents,
-    note: item.note,
-    status: item.status === "PENDING" ? "PENDING" as const : "SCHEDULED" as const,
-  });
-
-  return {
-    requests: requests.map(mapItem),
-    appointments: appointments.map(mapItem),
-    daysOff: daysOff.map((item) => toISODate(item.date)),
-    blockedSlots: blockedSlots.map((item) => ({ dateISO: toISODate(item.date), startMin: item.startMin })),
-  };
 }

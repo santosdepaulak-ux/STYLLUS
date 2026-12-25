@@ -83,6 +83,174 @@ h3,
   animation: rise 200ms ease-out both;
 }
 
+.auth-screen {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(200, 162, 74, 0.18), transparent 32%),
+    radial-gradient(circle at 86% 88%, rgba(232, 205, 138, 0.1), transparent 28%),
+    #0b0b0c;
+}
+
+.razor-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: #070708;
+  animation: razor-screen-in 280ms ease both;
+}
+
+.razor-aurora {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(232, 205, 138, 0.34), transparent 28%),
+    radial-gradient(circle at 32% 62%, rgba(200, 162, 74, 0.22), transparent 26%),
+    radial-gradient(circle at 70% 38%, rgba(255, 244, 214, 0.16), transparent 22%);
+  filter: blur(8px);
+  animation: razor-aurora 1700ms ease both;
+}
+
+.razor-stage {
+  position: relative;
+  width: min(78vw, 280px);
+  height: 180px;
+}
+
+.razor-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(16px);
+  animation: razor-light 1700ms ease both;
+}
+
+.razor-orb-a {
+  width: 120px;
+  height: 120px;
+  left: 18%;
+  top: 18%;
+  background: rgba(232, 205, 138, 0.55);
+}
+
+.razor-orb-b {
+  width: 90px;
+  height: 90px;
+  right: 8%;
+  top: 8%;
+  background: rgba(255, 248, 230, 0.4);
+}
+
+.razor-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgba(232, 205, 138, 0.45));
+}
+
+.razor-blade {
+  transform-box: fill-box;
+  transform-origin: 8% 78%;
+  animation: razor-open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 180ms both;
+}
+
+.razor-shine {
+  animation: razor-shine 700ms ease 780ms both;
+}
+
+.razor-caption {
+  position: absolute;
+  bottom: 18%;
+  font-family: var(--font-bebas), sans-serif;
+  letter-spacing: 0.28em;
+  color: #e8cd8a;
+  animation: razor-caption 1700ms ease both;
+}
+
+@keyframes razor-open {
+  from {
+    transform: rotate(78deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes razor-shine {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(46px);
+  }
+}
+
+@keyframes razor-light {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+}
+
+@keyframes razor-aurora {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes razor-caption {
+  0%,
+  35% {
+    opacity: 0;
+    letter-spacing: 0.5em;
+  }
+  70% {
+    opacity: 1;
+    letter-spacing: 0.28em;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes razor-screen-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-check,
+  .razor-reveal,
+  .razor-reveal * {
+    animation: none !important;
+  }
+}
+
 .animate-check {
   animation: check-pop 220ms ease-out both;
 }

@@ -22,6 +22,7 @@ import {
   adminUpdateStatusAction,
   toggleBlockSlotAction,
 } from "@/server/actions/appointments";
+import { markDayOffAction, removeDayOffAction } from "@/server/actions/schedule";
 import type { AppointmentStatus } from "@prisma/client";
 
 type Row = {
@@ -51,6 +52,8 @@ export function AgendaBoard({
   services,
   clients,
   week,
+  dayOff,
+  daysOff,
 }: {
   dateISO: string;
   rows: Row[];
@@ -58,6 +61,8 @@ export function AgendaBoard({
   services: ServiceOption[];
   clients: ClientOption[];
   week: { dateISO: string; rows: Row[] }[];
+  dayOff: boolean;
+  daysOff: string[];
 }) {
   const router = useRouter();
   const [view, setView] = useState<"lista" | "semana">("lista");
@@ -115,12 +120,53 @@ export function AgendaBoard({
         <p className="text-sm text-muted">{formatShortDate(dateISO)}</p>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Agendados" value={String(kpis.scheduled)} />
-        <Kpi label="Concluídos" value={String(kpis.done)} />
-        <Kpi label="Faturamento previsto" value={formatBRL(kpis.expectedCents)} />
-        <Kpi label="Faturamento realizado" value={formatBRL(kpis.realizedCents)} />
-      </section>
+      <p className="text-sm text-muted">
+        {kpis.scheduled} agendados · {kpis.done} concluídos · {formatBRL(kpis.expectedCents)} previstos
+      </p>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {dayOff ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              const result = await removeDayOffAction(dateISO);
+              setMessage(result.ok ? "Folga removida." : result.error);
+              if (result.ok) router.refresh();
+            }}
+          >
+            Remover folga deste dia
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              const result = await markDayOffAction(dateISO);
+              setMessage(result.ok ? "Folga marcada." : result.error);
+              if (result.ok) router.refresh();
+            }}
+          >
+            Marcar folga neste dia
+          </Button>
+        )}
+        {dayOff && <p className="text-sm text-gold-light">Este dia está de folga.</p>}
+      </div>
+      {daysOff.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {daysOff.map((item) => (
+            <li key={item}>
+              <button
+                type="button"
+                className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:border-gold hover:text-gold-light"
+                onClick={() => go(item)}
+              >
+                Folga {formatShortDate(item)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <Input placeholder="Buscar por nome ou telefone" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -334,15 +380,6 @@ export function AgendaBoard({
     setSelected(null);
     router.refresh();
   }
-}
-
-function Kpi({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface p-3">
-      <p className="font-display text-3xl text-gold">{value}</p>
-      <p className="text-xs text-muted">{label}</p>
-    </div>
-  );
 }
 
 function NewAppointmentModal({
