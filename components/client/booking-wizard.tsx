@@ -1,0 +1,394 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { formatLongDate, formatMinutes, formatMonthTitle, todayISO } from "@/lib/datetime";
+import { formatBRL } from "@/lib/money";
+import { formatPhone, whatsappHref } from "@/lib/phone";
+import { buildAppointmentICS } from "@/lib/ics";
+import {
+  bookAppointmentAction,
+  fetchDayAvailability,
+  fetchMonthAvailability,
+  fetchNextDaysAvailability,
+} from "@/server/actions/appointments";
+import type { DayAvailability } from "@/lib/availability";
+
+type ServiceOption = {
+  id: string;
+  name: string;
+  description: string;
+  priceCents: number;
+  durationMin: number;
+};
+
+type WizardProps = {
+  clientName: string;
+  clientPhone: string;
+  services: ServiceOption[];
+  initialNote: string;
+  rescheduleId?: string;
+};
+
+const STEPS = ["Dia", "Horário", "Serviço", "Confirmar"];
+
+export function BookingWizard({ clientName, clientPhone, services, initialNote, rescheduleId }: WizardProps) {
+  const today = todayISO();
+  const [step, setStep] = useState(0);
+  const [year, setYear] = useState(Number(today.slice(0, 4)));
+  const [month, setMonth] = useState(Number(today.slice(5, 7)) - 1);
+  const [monthDays, setMonthDays] = useState<DayAvailability[]>([]);
+  const [nextDays, setNextDays] = useState<DayAvailability[]>([]);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [day, setDay] = useState<DayAvailability | null>(null);
+  const [startMin, setStartMin] = useState<number | null>(null);
+  const [serviceId, setServiceId] = useState<string | null>(null);
+  const [note, setNote] = useState(initialNote);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState<{ id: string } | null>(null);
+
+  const selectedService = services.find((service) => service.id === serviceId) ?? null;
+
+  useEffect(() => {
+    void refreshMonth(year, month);
+    void refreshNext();
+  }, [year, month]);
+
+  async function refreshMonth(nextYear: number, nextMonth: number) {
+    setLoading(true);
+    const result = await fetchMonthAvailability(nextYear, nextMonth);
+    setLoading(false);
+    if (result.ok) setMonthDays(result.data);
+  }
+
+  async function refreshNext() {
+    const result = await fetchNextDaysAvailability();
+    if (result.ok) setNextDays(result.data);
+  }
+
+  async function chooseDate(date: string) {
+    setError("");
+    setSelectedDate(date);
+    setStartMin(null);
+    setServiceId(null);
+    const result = await fetchDayAvailability(date);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setDay(result.data);
+    setStep(1);
+  }
+
+  function chooseSlot(slot: number) {
+    setStartMin(slot);
+    setServiceId(null);
+    setStep(2);
+  }
+
+  async function confirm() {
+    if (!selectedDate || startMin === null || !serviceId || submitting) return;
+    setSubmitting(true);
+    setError("");
+    if (day) {
+      setDay({
+        ...day,
+        available: Math.max(0, day.available - 1),
+        slots: day.slots.map((item) =>
+          item.startMin === startMin ? { ...item, available: false, reason: "ocupado" } : item,
+        ),
+      });
+    }
+    const result = await bookAppointmentAction({
+      serviceId,
+      dateISO: selectedDate,
+      startMin,
+      note,
+      rescheduleId,
+    });
+    setSubmitting(false);
+    if (!result.ok) {
+      setError(result.error);
+      const refreshed = await fetchDayAvailability(selectedDate);
+      if (refreshed.ok) setDay(refreshed.data);
+      setStep(1);
+      return;
+    }
+    setSuccess(result.data);
+    void refreshNext();
+  }
+
+  const calendarCells = useMemo(() => {
+    const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
+    const blanks = Array.from({ length: firstWeekday }, (_, index) => ({ key: `b-${index}`, day: null as DayAvailability | null }));
+    return [...blanks, ...monthDays.map((item) => ({ key: item.date, day: item }))];
+  }, [monthDays, month, year]);
+
+  if (success && selectedDate && startMin !== null && selectedService) {
+    const ics = buildAppointmentICS({
+      id: success.id,
+      dateISO: selectedDate,
+      startMin,
+      endMin: startMin + 60,
+      serviceName: selectedService.name,
+      clientName,
+    });
+    const message = `Olá! Confirmo meu horário na STYLLUS BARBEARIA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}.`;
+    const shop = process.env.NEXT_PUBLIC_SHOP_WHATSAPP ?? "5544999990001";
+
+    return (
+      <section className="animate-rise space-y-5">
+        <div className="mx-auto flex h-20 w-20 animate-check items-center justify-center rounded-full border border-gold bg-gold/15">
+          <Check className="h-10 w-10 text-gold" aria-hidden />
+        </div>
+        <h1 className="text-center text-4xl">Horário confirmado</h1>
+        <div className="rounded-xl border border-gold/40 bg-surface p-4">
+          <p>{formatLongDate(selectedDate)}</p>
+          <p className="text-gold-light">{formatMinutes(startMin)}</p>
+          <p>{selectedService.name}</p>
+          <p>{formatBRL(selectedService.priceCents)}</p>
+        </div>
+        <div className="grid gap-3">
+          <Button
+            type="button"
+            onClick={() => {
+              const blob = new Blob([ics], { type: "text/calendar" });
+              const url = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = url;
+              anchor.download = "styllus-agendamento.ics";
+              anchor.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Adicionar ao calendário
+          </Button>
+          <Button asChild variant="outline">
+            <a href={whatsappHref(shop, message)} target="_blank" rel="noreferrer">
+              Enviar confirmação no WhatsApp
+            </a>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/perfil">Voltar ao início</Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-5 animate-rise">
+      <div>
+        <h1 className="text-4xl">Agendar</h1>
+        <p className="text-sm text-muted">Escolha o dia, depois o horário e só então o serviço.</p>
+      </div>
+
+      <ol className="grid grid-cols-4 gap-2" aria-label="Progresso do agendamento">
+        {STEPS.map((label, index) => (
+          <li key={label} className="text-center">
+            <div className={`h-1 rounded-full ${index <= step ? "bg-gold" : "bg-line"}`} />
+            <span className={`mt-1 block text-[11px] ${index === step ? "text-gold-light" : "text-muted"}`}>{label}</span>
+          </li>
+        ))}
+      </ol>
+
+      {step > 0 && (
+        <Button type="button" variant="ghost" onClick={() => setStep((current) => Math.max(0, current - 1))}>
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+          Voltar
+        </Button>
+      )}
+
+      {error && <p className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">{error}</p>}
+
+      {step === 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <Button
+              type="button"
+              variant="outline"
+              aria-label="Mês anterior"
+              onClick={() => {
+                const date = new Date(Date.UTC(year, month - 1, 1));
+                setYear(date.getUTCFullYear());
+                setMonth(date.getUTCMonth());
+              }}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <h2 className="text-2xl">{formatMonthTitle(year, month)}</h2>
+            <Button
+              type="button"
+              variant="outline"
+              aria-label="Próximo mês"
+              onClick={() => {
+                const date = new Date(Date.UTC(year, month + 1, 1));
+                setYear(date.getUTCFullYear());
+                setMonth(date.getUTCMonth());
+              }}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted">
+            {["D", "S", "T", "Q", "Q", "S", "S"].map((label, index) => (
+              <span key={`${label}-${index}`}>{label}</span>
+            ))}
+          </div>
+          <div
+            className="grid grid-cols-7 gap-1"
+            role="grid"
+            aria-label="Calendário do mês"
+            onKeyDown={(event) => {
+              const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])"));
+              const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+              if (index < 0) return;
+              const columns = 7;
+              let next = index;
+              if (event.key === "ArrowRight") next = Math.min(buttons.length - 1, index + 1);
+              if (event.key === "ArrowLeft") next = Math.max(0, index - 1);
+              if (event.key === "ArrowDown") next = Math.min(buttons.length - 1, index + columns);
+              if (event.key === "ArrowUp") next = Math.max(0, index - columns);
+              if (next !== index) {
+                event.preventDefault();
+                buttons[next]?.focus();
+              }
+            }}
+          >
+            {calendarCells.map((cell) => {
+              if (!cell.day) return <div key={cell.key} />;
+              const disabled = cell.day.closed || cell.day.past || cell.day.available === 0;
+              const label = cell.day.closed ? "Fechado" : cell.day.available === 0 && !cell.day.past ? "Sem vagas" : `${cell.day.available} vagas`;
+              return (
+                <button
+                  key={cell.key}
+                  type="button"
+                  role="gridcell"
+                  disabled={disabled || loading}
+                  aria-disabled={disabled}
+                  aria-label={`${cell.day.date}, ${label}`}
+                  onClick={() => void chooseDate(cell.day!.date)}
+                  className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-gold disabled:opacity-40 disabled:hover:translate-y-0"
+                >
+                  <span>{Number(cell.day.date.slice(8))}</span>
+                  <span className="text-[10px] text-muted">{cell.day.closed ? "Fechado" : cell.day.past ? "" : cell.day.available === 0 ? "Sem vagas" : cell.day.available}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex gap-2 text-xs text-muted">
+            <span>Fechado</span>
+            <span>·</span>
+            <span>Sem vagas</span>
+          </div>
+
+          <div>
+            <h2 className="mb-2 text-2xl">Próximos 7 dias</h2>
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {nextDays.map((item) => {
+                const disabled = item.closed || item.past || item.available === 0;
+                const prefix = item.date === today ? "hoje" : item.date.slice(8);
+                return (
+                  <button
+                    key={item.date}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void chooseDate(item.date)}
+                    className="min-h-16 min-w-28 rounded-xl border border-line bg-surface px-3 text-left transition duration-200 ease-out hover:border-gold disabled:opacity-40"
+                  >
+                    <span className="block text-sm text-ink">{prefix}</span>
+                    <span className="text-xs text-muted">
+                      {item.closed ? "Fechado" : `${item.available} vagas`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 1 && day && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">
+            13 horários · {day.slots.filter((slot) => slot.available).length} disponíveis
+          </p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {day.slots.map((slot) => (
+              <button
+                key={slot.startMin}
+                type="button"
+                disabled={!slot.available}
+                aria-disabled={!slot.available}
+                onClick={() => chooseSlot(slot.startMin)}
+                className="min-h-12 rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:border-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through"
+              >
+                {formatMinutes(slot.startMin)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {step === 2 && startMin !== null && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">Duração: 1 hora</p>
+          <div className="grid gap-3">
+            {services.map((service) => {
+              const selected = service.id === serviceId;
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  onClick={() => {
+                    setServiceId(service.id);
+                    setStep(3);
+                  }}
+                  className={`rounded-xl border bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 ${selected ? "border-gold" : "border-line"}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-lg text-ink">{service.name}</p>
+                      <p className="text-sm text-muted">{service.description}</p>
+                      <p className="mt-1 text-xs text-muted">Duração: 1 hora</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-display text-3xl text-gold">{formatBRL(service.priceCents)}</p>
+                      {selected && <Check className="ml-auto h-5 w-5 text-gold" aria-hidden />}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {step === 3 && selectedDate && startMin !== null && selectedService && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-gold/40 bg-surface p-4">
+            <p>{formatLongDate(selectedDate)}</p>
+            <p className="text-gold-light">{formatMinutes(startMin)}</p>
+            <p>{selectedService.name}</p>
+            <p>{formatBRL(selectedService.priceCents)}</p>
+            <p className="mt-2 text-sm text-muted">{clientName}</p>
+            <p className="text-sm text-muted">{formatPhone(clientPhone)}</p>
+          </div>
+          <label className="block space-y-2">
+            <span className="text-sm text-muted">Observação (opcional)</span>
+            <Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={240} />
+          </label>
+          <Button type="button" className="w-full" disabled={submitting} onClick={() => void confirm()}>
+            {submitting ? "Confirmando..." : "Confirmar agendamento"}
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
