@@ -148,17 +148,19 @@ async function main() {
     });
   }
 
-  const pinHash = await bcrypt.hash("1234", 10);
+  const pinHash = await bcrypt.hash("0000", 10);
   await prisma.user.upsert({
     where: { phone: "5544999990001" },
     update: {
       name: "Administrador STYLLUS",
+      username: "admin",
       pinHash,
       role: "ADMIN",
     },
     create: {
       name: "Administrador STYLLUS",
       phone: "5544999990001",
+      username: "admin",
       pinHash,
       role: "ADMIN",
     },

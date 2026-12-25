@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("admin agenda, catálogo e busca sem acento", async ({ page }) => {
   await page.goto("/entrar");
-  await page.getByLabel("Telefone").fill("(44) 99999-0001");
-  await page.getByLabel("PIN").fill("1234");
+  await page.getByLabel("Telefone ou usuário").fill("admin");
+  await page.getByLabel("PIN").fill("0000");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/admin\/agenda/);
   await expect(page.getByRole("heading", { name: "Agenda" })).toBeVisible();
@@ -25,8 +25,8 @@ test("admin agenda, catálogo e busca sem acento", async ({ page }) => {
 test("perfil em tela de celular", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/entrar");
-  await page.getByLabel("Telefone").fill("(44) 99999-0001");
-  await page.getByLabel("PIN").fill("1234");
+  await page.getByLabel("Telefone ou usuário").fill("admin");
+  await page.getByLabel("PIN").fill("0000");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("navigation", { name: "Navegação inferior" })).toBeVisible();
 });

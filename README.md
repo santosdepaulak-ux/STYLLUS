@@ -16,9 +16,11 @@ Abra [http://localhost:3000](http://localhost:3000).
 
 Administrador de teste (troque no primeiro acesso):
 
-- Telefone: `(44) 99999-0001`
-- PIN: `1234`
+- Usuário: `admin`
+- PIN: `0000`
 - Nome: Administrador STYLLUS
+
+O telefone do administrador continua cadastrado como `(44) 99999-0001` para contato, mas o acesso é pelo usuário `admin`. Clientes seguem entrando com telefone e PIN numérico.
 
 O seed também cria os 4 serviços e 32 cortes.
 

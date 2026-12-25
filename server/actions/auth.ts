@@ -5,6 +5,7 @@ import { AuthError } from "next-auth";
 import { z } from "zod";
 import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { looksLikeUsername, normalizeAdminUsername } from "@/lib/login-id";
 import { normalizePhone } from "@/lib/phone";
 import type { ActionResult } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  phone: z.string().min(8, "Informe um telefone válido."),
+  phone: z.string().trim().min(1, "Informe o telefone ou o usuário."),
   pin: z.string().regex(/^\d{4}$/, "O PIN deve ter 4 dígitos."),
 });
 
@@ -69,23 +70,31 @@ export async function loginAction(input: unknown): Promise<ActionResult<{ role: 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
-  const phone = normalizePhone(parsed.data.phone);
-  if (!phone) {
-    return { ok: false, error: "Informe um telefone brasileiro válido." };
+  const username = normalizeAdminUsername(parsed.data.phone);
+  const phone = username ? null : normalizePhone(parsed.data.phone);
+  if (!username && !phone) {
+    return {
+      ok: false,
+      error: looksLikeUsername(parsed.data.phone)
+        ? "Usuário ou PIN incorretos."
+        : "Informe um telefone brasileiro válido.",
+    };
   }
 
-  const user = await prisma.user.findUnique({ where: { phone } });
-  if (!user) {
-    return { ok: false, error: "Telefone ou PIN incorretos." };
+  const user = username
+    ? await prisma.user.findUnique({ where: { username } })
+    : await prisma.user.findUnique({ where: { phone: phone ?? "" } });
+  if (!user || (username && user.role !== "ADMIN")) {
+    return { ok: false, error: username ? "Usuário ou PIN incorretos." : "Telefone ou PIN incorretos." };
   }
   const valid = await bcrypt.compare(parsed.data.pin, user.pinHash);
   if (!valid) {
-    return { ok: false, error: "Telefone ou PIN incorretos." };
+    return { ok: false, error: username ? "Usuário ou PIN incorretos." : "Telefone ou PIN incorretos." };
   }
 
   try {
     await signIn("credentials", {
-      phone,
+      phone: username ?? phone,
       pin: parsed.data.pin,
       redirect: false,
     });

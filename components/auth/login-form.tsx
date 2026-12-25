@@ -4,10 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { PhoneField } from "@/components/auth/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { looksLikeUsername } from "@/lib/login-id";
+import { maskPhoneInput } from "@/lib/phone";
 import { loginAction } from "@/server/actions/auth";
 
 export function LoginForm() {
@@ -35,9 +36,21 @@ export function LoginForm() {
     <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface p-6 shadow-lg">
       <Logo />
       <h1 className="mt-6 text-4xl text-ink">Entrar</h1>
-      <p className="mt-1 text-sm text-muted">Use seu telefone e o PIN de 4 dígitos.</p>
+      <p className="mt-1 text-sm text-muted">Cliente entra com telefone. Administrador entra com o usuário.</p>
       <div className="mt-6 space-y-4">
-        <PhoneField id="phone" value={phone} onChange={setPhone} />
+        <div className="space-y-2">
+          <Label htmlFor="phone">Telefone ou usuário</Label>
+          <Input
+            id="phone"
+            autoComplete="username"
+            placeholder="(44) 99999-9999 ou admin"
+            value={phone}
+            onChange={(event) => {
+              const next = event.target.value;
+              setPhone(looksLikeUsername(next) ? next.replace(/[^a-zA-Z0-9]/g, "").slice(0, 32) : maskPhoneInput(next));
+            }}
+          />
+        </div>
         <div className="space-y-2">
           <Label htmlFor="pin">PIN</Label>
           <Input
