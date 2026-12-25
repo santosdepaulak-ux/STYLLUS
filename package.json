@@ -4,14 +4,15 @@
   "private": true,
   "packageManager": "pnpm@10.33.4",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "22.x"
   },
   "scripts": {
     "postinstall": "node scripts/ensure-native.mjs && prisma generate",
     "dev": "next dev --turbopack",
     "build": "node scripts/sync-db-provider.mjs && prisma generate && next build",
     "start": "next start -H 0.0.0.0",
-    "start:prod": "node scripts/require-database-url.mjs && node scripts/sync-db-provider.mjs && prisma generate && prisma db push && tsx prisma/seed.ts && next start -H 0.0.0.0",
+    "start:prod": "node scripts/start-prod.mjs",
+    "db:prepare": "node scripts/prepare-db.mjs",
     "lint": "eslint .",
     "test": "vitest run && playwright test",
     "test:unit": "vitest run",
