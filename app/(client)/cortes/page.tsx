@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/session";
 export default async function CutsPage() {
   const user = await requireUser();
   if (!user) redirect("/entrar");
+  if (user.role === "ADMIN") redirect("/admin/cortes");
   const cuts = await prisma.haircut.findMany({
     where: { active: true },
     orderBy: { sortOrder: "asc" },
@@ -23,6 +24,7 @@ export default async function CutsPage() {
           size: cut.size,
           imageUrl: cut.imageUrl,
           fallbackUrl: cut.fallbackUrl,
+          description: cut.description,
         }))}
       />
     </Suspense>

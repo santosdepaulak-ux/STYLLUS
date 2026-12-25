@@ -22,6 +22,7 @@ import {
   adminUpdateStatusAction,
   toggleBlockSlotAction,
 } from "@/server/actions/appointments";
+import { markDayOffAction, removeDayOffAction } from "@/server/actions/schedule";
 import type { AppointmentStatus } from "@prisma/client";
 
 type Row = {
@@ -51,6 +52,8 @@ export function AgendaBoard({
   services,
   clients,
   week,
+  dayOff,
+  daysOff,
 }: {
   dateISO: string;
   rows: Row[];
@@ -58,6 +61,8 @@ export function AgendaBoard({
   services: ServiceOption[];
   clients: ClientOption[];
   week: { dateISO: string; rows: Row[] }[];
+  dayOff: boolean;
+  daysOff: string[];
 }) {
   const router = useRouter();
   const [view, setView] = useState<"lista" | "semana">("lista");
@@ -115,12 +120,53 @@ export function AgendaBoard({
         <p className="text-sm text-muted">{formatShortDate(dateISO)}</p>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Agendados" value={String(kpis.scheduled)} />
-        <Kpi label="Concluídos" value={String(kpis.done)} />
-        <Kpi label="Faturamento previsto" value={formatBRL(kpis.expectedCents)} />
-        <Kpi label="Faturamento realizado" value={formatBRL(kpis.realizedCents)} />
-      </section>
+      <p className="text-sm text-muted">
+        {kpis.scheduled} agendados · {kpis.done} concluídos · {formatBRL(kpis.expectedCents)} previstos
+      </p>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {dayOff ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              const result = await removeDayOffAction(dateISO);
+              setMessage(result.ok ? "Folga removida." : result.error);
+              if (result.ok) router.refresh();
+            }}
+          >
+            Remover folga deste dia
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              const result = await markDayOffAction(dateISO);
+              setMessage(result.ok ? "Folga marcada." : result.error);
+              if (result.ok) router.refresh();
+            }}
+          >
+            Marcar folga neste dia
+          </Button>
+        )}
+        {dayOff && <p className="text-sm text-blue">Este dia está de folga.</p>}
+      </div>
+      {daysOff.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {daysOff.map((item) => (
+            <li key={item}>
+              <button
+                type="button"
+                className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:border-blue hover:text-blue"
+                onClick={() => go(item)}
+              >
+                Folga {formatShortDate(item)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <Input placeholder="Buscar por nome ou telefone" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -138,11 +184,11 @@ export function AgendaBoard({
           <option value="CANCELED">Cancelado</option>
           <option value="NO_SHOW">Não compareceu</option>
         </select>
-        <Button type="button" variant={view === "lista" ? "gold" : "outline"} onClick={() => setView("lista")}>Lista</Button>
-        <Button type="button" variant={view === "semana" ? "gold" : "outline"} onClick={() => setView("semana")}>Semana</Button>
+        <Button type="button" variant={view === "lista" ? "primary" : "outline"} onClick={() => setView("lista")}>Lista</Button>
+        <Button type="button" variant={view === "semana" ? "primary" : "outline"} onClick={() => setView("semana")}>Semana</Button>
       </div>
 
-      {message && <p className="text-sm text-gold-light">{message}</p>}
+      {message && <p className="text-sm text-blue">{message}</p>}
 
       {view === "lista" ? (
         <div className="space-y-2">
@@ -165,7 +211,7 @@ export function AgendaBoard({
                 onClick={() => row.appointment && setSelected(row)}
                 disabled={!row.appointment}
               >
-                <span className="font-display text-2xl text-gold">{formatMinutes(row.startMin)}</span>
+                <span className="font-display text-2xl text-blue">{formatMinutes(row.startMin)}</span>
                 {row.appointment ? (
                   <span className="mt-1 block text-sm">
                     {row.appointment.clientName} · {row.appointment.serviceName} · {formatBRL(row.appointment.priceCents)}
@@ -231,7 +277,7 @@ export function AgendaBoard({
             <tbody>
               {rows.map((slot) => (
                 <tr key={slot.startMin} className="border-t border-line">
-                  <td className="p-2 text-gold">{formatMinutes(slot.startMin)}</td>
+                  <td className="p-2 text-blue">{formatMinutes(slot.startMin)}</td>
                   {week.map((day) => {
                     const cell = day.rows.find((item) => item.startMin === slot.startMin);
                     return (
@@ -252,10 +298,10 @@ export function AgendaBoard({
           <div className="h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-5">
             <h2 className="text-3xl">{selected.appointment.clientName}</h2>
             <p className="mt-2">
-              <a className="text-gold-light" href={telHref(selected.appointment.clientPhone)}>{formatPhone(selected.appointment.clientPhone)}</a>
+              <a className="text-blue" href={telHref(selected.appointment.clientPhone)}>{formatPhone(selected.appointment.clientPhone)}</a>
             </p>
             <a
-              className="mt-2 inline-flex min-h-11 items-center text-sm text-gold"
+              className="mt-2 inline-flex min-h-11 items-center text-sm text-blue"
               href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na STYLLUS está confirmado.`)}
               target="_blank"
               rel="noreferrer"
@@ -336,15 +382,6 @@ export function AgendaBoard({
   }
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface p-3">
-      <p className="font-display text-3xl text-gold">{value}</p>
-      <p className="text-xs text-muted">{label}</p>
-    </div>
-  );
-}
-
 function NewAppointmentModal({
   dateISO,
   services,
@@ -393,8 +430,8 @@ function NewAppointmentModal({
       >
         <h2 className="text-3xl">Novo agendamento</h2>
         <div className="flex gap-2">
-          <Button type="button" variant={mode === "existente" ? "gold" : "outline"} onClick={() => setMode("existente")}>Cliente existente</Button>
-          <Button type="button" variant={mode === "novo" ? "gold" : "outline"} onClick={() => setMode("novo")}>Novo cliente</Button>
+          <Button type="button" variant={mode === "existente" ? "primary" : "outline"} onClick={() => setMode("existente")}>Cliente existente</Button>
+          <Button type="button" variant={mode === "novo" ? "primary" : "outline"} onClick={() => setMode("novo")}>Novo cliente</Button>
         </div>
         {mode === "existente" ? (
           <select className="min-h-11 w-full rounded-xl border border-line bg-bg px-3" value={clientId} onChange={(event) => setClientId(event.target.value)}>

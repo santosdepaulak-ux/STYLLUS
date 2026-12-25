@@ -3,10 +3,10 @@ import type { AppointmentStatus } from "@prisma/client";
 import { statusLabel } from "@/lib/status";
 
 const styles: Record<AppointmentStatus, string> = {
-  PENDING: "border-gold/40 bg-gold/10 text-gold-light",
-  SCHEDULED: "border-gold/40 bg-gold/10 text-gold-light",
+  PENDING: "border-blue/40 bg-blue/10 text-blue",
+  SCHEDULED: "border-ink/20 bg-ink text-white",
   DONE: "border-success/40 bg-success/10 text-success",
-  CANCELED: "border-danger/40 bg-danger/10 text-danger",
+  CANCELED: "border-red/40 bg-red/10 text-red",
   NO_SHOW: "border-line bg-surface-2 text-muted",
 };
 

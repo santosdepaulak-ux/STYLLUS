@@ -35,6 +35,7 @@ type Upcoming = {
 };
 
 export function ProfilePanel({
+  mode = "client",
   name,
   phone,
   stats,
@@ -44,6 +45,7 @@ export function ProfilePanel({
   historyTotal,
   pending = false,
 }: {
+  mode?: "client" | "admin";
   name: string;
   phone: string;
   stats: { cutsMonth: number; cutsYear: number; spendMonthCents: number; spendYearCents: number };
@@ -62,6 +64,7 @@ export function ProfilePanel({
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
+  const [editing, setEditing] = useState(false);
   const initials = name
     .split(" ")
     .filter(Boolean)
@@ -83,29 +86,26 @@ export function ProfilePanel({
   return (
     <div className="space-y-6 animate-rise">
       <header className="flex items-center gap-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-gold bg-surface font-display text-2xl text-gold">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-blue bg-surface font-display text-2xl text-blue">
           {initials}
         </div>
         <div>
           <h1 className="text-4xl">{name}</h1>
-          <p className="text-sm text-muted">
-            {formatPhone(phone)} <span className="ml-2 rounded-full border border-success/40 px-2 py-0.5 text-xs text-success">verificado</span>
-          </p>
+          <p className="text-sm text-muted">{formatPhone(phone)}</p>
         </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-3">
-        <StatCard label="Cortes no mês" value={String(stats.cutsMonth)} />
-        <StatCard label="Cortes no ano" value={String(stats.cutsYear)} />
-        <StatCard label="Gasto no mês" value={formatBRL(stats.spendMonthCents)} />
-        <StatCard label="Gasto no ano" value={formatBRL(stats.spendYearCents)} />
-      </section>
+      {mode === "client" && (
+        <p className="text-sm text-muted">
+          {stats.cutsMonth} cortes no mês · {formatBRL(stats.spendMonthCents)}
+        </p>
+      )}
 
-      {nextAppointment ? (
-        <section className="rounded-xl border border-gold bg-gold/10 p-4">
-          <p className="text-xs tracking-[0.2em] text-gold">{pending ? "PEDIDO AGUARDANDO" : "PRÓXIMO AGENDAMENTO"}</p>
+      {mode === "client" && (nextAppointment ? (
+        <section className="rounded-xl border border-blue bg-blue/10 p-4">
+          <p className="text-xs tracking-[0.2em] text-blue">{pending ? "PEDIDO AGUARDANDO" : "PRÓXIMO AGENDAMENTO"}</p>
           <h2 className="mt-1 text-3xl">{formatLongDate(nextAppointment.dateISO)}</h2>
-          <p className="text-gold-light">{formatMinutes(nextAppointment.startMin)}</p>
+          <p className="text-blue">{formatMinutes(nextAppointment.startMin)}</p>
           <p>{nextAppointment.serviceName}</p>
           <p>{formatBRL(nextAppointment.priceCents)}</p>
           {pending && <p className="mt-2 text-sm text-muted">Aguardando a barbearia aceitar este pedido.</p>}
@@ -127,9 +127,9 @@ export function ProfilePanel({
             <Link href="/agendar">Agendar horário</Link>
           </Button>
         </section>
-      )}
+      ))}
 
-      {upcoming.length > 1 && (
+      {mode === "client" && upcoming.length > 1 && (
         <section className="space-y-2">
           <h2 className="text-2xl">Próximos horários</h2>
           {upcoming.slice(1).map((item) => (
@@ -141,15 +141,11 @@ export function ProfilePanel({
         </section>
       )}
 
+      {mode === "client" && (
       <section className="space-y-3">
         <h2 className="text-2xl">Histórico</h2>
         {items.length === 0 ? (
-          <div className="rounded-xl border border-line bg-surface p-5 text-center">
-            <p className="text-muted">Você ainda não tem cortes concluídos.</p>
-            <Button asChild className="mt-3">
-              <Link href="/agendar">Agendar meu primeiro corte</Link>
-            </Button>
-          </div>
+          <p className="text-sm text-muted">Nenhum corte concluído ainda.</p>
         ) : (
           <ul className="space-y-2">
             {items.map((item) => (
@@ -176,9 +172,17 @@ export function ProfilePanel({
           </Button>
         )}
       </section>
+      )}
 
       <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
-        <h2 className="text-2xl">Seus dados</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-2xl">Conta</h2>
+          <Button type="button" variant="ghost" onClick={() => setEditing((current) => !current)}>
+            {editing ? "Fechar" : "Editar"}
+          </Button>
+        </div>
+        {editing && (
+        <>
         <div className="space-y-2">
           <Label htmlFor="edit-name">Nome</Label>
           <Input id="edit-name" value={editName} onChange={(event) => setEditName(event.target.value)} />
@@ -213,7 +217,9 @@ export function ProfilePanel({
         >
           Trocar PIN
         </Button>
-        {message && <p className="text-sm text-gold-light" role="status">{message}</p>}
+        </>
+        )}
+        {message && <p className="text-sm text-blue" role="status">{message}</p>}
         <Button type="button" variant="ghost" onClick={() => void logoutAction()}>
           Sair
         </Button>
@@ -235,11 +241,3 @@ export function ProfilePanel({
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface p-4 transition duration-200 ease-out hover:-translate-y-0.5">
-      <p className="font-display text-4xl text-gold">{value}</p>
-      <p className="text-xs text-muted">{label}</p>
-    </div>
-  );
-}

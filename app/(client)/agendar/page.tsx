@@ -10,6 +10,7 @@ export default async function BookPage({
 }) {
   const user = await requireUser();
   if (!user) redirect("/entrar");
+  if (user.role === "ADMIN") redirect("/admin/pedidos");
   const params = await searchParams;
   const services = await prisma.service.findMany({
     where: { active: true },
