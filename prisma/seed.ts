@@ -1,10 +1,12 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import bcrypt from "bcryptjs";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type HairSize, type HairType } from "@prisma/client";
+
+const require = createRequire(import.meta.url);
 
 function createClient(): PrismaClient {
   const url = process.env.DATABASE_URL;
@@ -12,6 +14,7 @@ function createClient(): PrismaClient {
   if (url.startsWith("postgres")) {
     return new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   }
+  const { PrismaBetterSqlite3 } = require("@prisma/adapter-better-sqlite3") as typeof import("@prisma/adapter-better-sqlite3");
   return new PrismaClient({ adapter: new PrismaBetterSqlite3({ url }) });
 }
 

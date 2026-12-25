@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "postinstall": "node scripts/ensure-native.mjs && prisma generate",
     "dev": "next dev --turbopack",
@@ -23,7 +26,6 @@
     "onlyBuiltDependencies": [
       "@prisma/engines",
       "prisma",
-      "better-sqlite3",
       "esbuild"
     ]
   },
