@@ -63,9 +63,9 @@ Veja `.env.example`.
 1. No Railway, crie um projeto a partir deste repositório.
 2. Adicione um banco PostgreSQL e ligue a variável `DATABASE_URL` ao serviço.
 3. Defina também `AUTH_SECRET`, `AUTH_TRUST_HOST=true` e `NEXT_PUBLIC_APP_URL` com a URL pública.
-4. O `railway.toml` instala as dependências, faz o build e, ao iniciar, aplica o schema e o seed.
+4. O `railway.toml` usa Railpack com Node 22, faz o build e, antes de iniciar, aplica o schema no PostgreSQL e roda o seed.
 
-O Railway publica a branch `main`. Depois de um merge em `main`, o serviço precisa concluir um novo deploy para a atualização aparecer.
+O Railway publica a branch `main`. Depois de um merge em `main`, o serviço precisa concluir um novo deploy para a atualização aparecer. As migrations em `prisma/migrations` são do SQLite local. Em produção o schema entra com `prisma db push`.
 
 ## Deploy (Vercel + Neon ou Supabase)
 

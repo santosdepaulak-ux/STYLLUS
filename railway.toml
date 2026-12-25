@@ -1,9 +1,10 @@
 [build]
-builder = "NIXPACKS"
+builder = "RAILPACK"
 buildCommand = "pnpm install --frozen-lockfile --prod=false && pnpm build"
 
 [deploy]
+preDeployCommand = ["pnpm db:prepare"]
 startCommand = "pnpm start:prod"
 restartPolicyType = "ON_FAILURE"
 healthcheckPath = "/entrar"
-healthcheckTimeout = 30
+healthcheckTimeout = 180
