@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  DONE
+  CANCELED
+  NO_SHOW
+}
+
+enum HairType {
+  CRESPO
+  LISO
+  ONDULADO
+  CACHEADO
+}
+
+enum HairSize {
+  PEQUENO
+  MEDIO
+  GRANDE
+}
+
+model User {
+  id                  String        @id @default(cuid())
+  name                String
+  phone               String        @unique
+  pinHash             String
+  role                Role          @default(CLIENT)
+  preferredHaircutId  String?
+  preferredHaircut    Haircut?      @relation("PreferredHaircut", fields: [preferredHaircutId], references: [id])
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  appointments        Appointment[]
+}
+
+model Service {
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  priceCents   Int
+  durationMin  Int           @default(60)
+  description  String
+  active       Boolean       @default(true)
+  sortOrder    Int
+  appointments Appointment[]
+}
+
+model Appointment {
+  id         String            @id @default(cuid())
+  userId     String
+  serviceId  String
+  date       DateTime
+  startMin   Int
+  endMin     Int
+  priceCents Int
+  status     AppointmentStatus @default(SCHEDULED)
+  note       String?
+  slotKey    String?           @unique
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  user       User              @relation(fields: [userId], references: [id])
+  service    Service           @relation(fields: [serviceId], references: [id])
+
+  @@index([date, startMin])
+  @@index([userId, date])
+  @@index([status, date])
+}
+
+model Haircut {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  hairType    HairType
+  size        HairSize
+  imageUrl    String
+  fallbackUrl String
+  description String
+  tags        String
+  active      Boolean    @default(true)
+  sortOrder   Int
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  preferredBy User[]     @relation("PreferredHaircut")
+}
+
+model Setting {
+  id               Int    @id @default(1)
+  openMin          Int    @default(480)
+  closeMin         Int    @default(1260)
+  slotMin          Int    @default(60)
+  closedWeekdays   String @default("0")
+  cancelCutoffMin  Int    @default(120)
+}
+
+model BlockedSlot {
+  id        String   @id @default(cuid())
+  date      DateTime
+  startMin  Int
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([date, startMin])
+}
