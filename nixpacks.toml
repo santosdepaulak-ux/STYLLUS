@@ -1,2 +1,7 @@
 [variables]
 NIXPACKS_NODE_VERSION = "22"
+
+# Nixpacks maps Node 22 to 22.11.0, and Prisma 7 needs Node 22.12 or newer.
+# This snapshot provides Node 22.13.1.
+[phases.setup]
+nixpkgsArchive = "51ad838b03a05b1de6f9f2a0fffecee64a9788ee"
