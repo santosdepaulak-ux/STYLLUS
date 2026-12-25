@@ -9,12 +9,13 @@ const entries = fs.readdirSync(root).filter((name) => name.startsWith("better-sq
 for (const entry of entries) {
   const dir = path.join(root, entry, "node_modules", "better-sqlite3");
   const binding = path.join(dir, "build", "Release", "better_sqlite3.node");
-  if (fs.existsSync(binding)) continue;
+  const prebuild = path.join(dir, "prebuilds", `${process.platform}-${process.arch}.node`);
+  if (fs.existsSync(binding) || fs.existsSync(prebuild)) continue;
   const result = spawnSync("npm", ["run", "install"], {
     cwd: dir,
     stdio: "inherit",
   });
   if (result.status !== 0) {
-    process.exit(result.status ?? 1);
+    console.warn(`Could not rebuild ${entry}; continuing.`);
   }
 }

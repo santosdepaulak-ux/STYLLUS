@@ -148,23 +148,27 @@ async function main() {
     });
   }
 
-  const pinHash = await bcrypt.hash("0000", 10);
-  await prisma.user.upsert({
-    where: { phone: "5544999990001" },
-    update: {
-      name: "Administrador STYLLUS",
-      username: "admin",
-      pinHash,
-      role: "ADMIN",
-    },
-    create: {
-      name: "Administrador STYLLUS",
-      phone: "5544999990001",
-      username: "admin",
-      pinHash,
-      role: "ADMIN",
-    },
-  });
+  const existingAdmin = await prisma.user.findUnique({ where: { phone: "5544999990001" } });
+  if (!existingAdmin) {
+    await prisma.user.create({
+      data: {
+        name: "Administrador STYLLUS",
+        phone: "5544999990001",
+        username: "admin",
+        pinHash: await bcrypt.hash("0000", 10),
+        role: "ADMIN",
+      },
+    });
+  } else {
+    await prisma.user.update({
+      where: { id: existingAdmin.id },
+      data: {
+        name: "Administrador STYLLUS",
+        username: "admin",
+        role: "ADMIN",
+      },
+    });
+  }
 
   await prisma.setting.upsert({
     where: { id: 1 },

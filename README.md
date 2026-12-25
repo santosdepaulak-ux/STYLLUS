@@ -57,6 +57,15 @@ Veja `.env.example`.
 - O pedido do cliente nasce como `PENDING` e só vira `SCHEDULED` quando o administrador aceita no perfil. Enquanto isso, a vaga fica reservada.
 - Folgas de dias específicos ficam em `DayOff`. Horários sem atendimento continuam em `BlockedSlot`.
 
+## Deploy no Railway
+
+1. No Railway, crie um projeto a partir deste repositório.
+2. Adicione um banco PostgreSQL e ligue a variável `DATABASE_URL` ao serviço.
+3. Defina também `AUTH_SECRET`, `AUTH_TRUST_HOST=true` e `NEXT_PUBLIC_APP_URL` com a URL pública.
+4. O `railway.toml` instala as dependências, faz o build e, ao iniciar, aplica o schema e o seed.
+
+O código completo está na branch `cursor/styllus-booking-system-273e`. A branch `main` só recebe esses arquivos depois do merge do pull request.
+
 ## Deploy (Vercel + Neon ou Supabase)
 
 1. Crie o banco Postgres e copie a connection string.
