@@ -54,6 +54,8 @@ Veja `.env.example`.
 - Preferência de corte fica em `User.preferredHaircutId`.
 - Cancelamento do cliente respeita `Setting.cancelCutoffMin` (padrão: 120 minutos).
 - Fotos do seed usam URLs do Unsplash e SVG local de fallback com o nome do corte.
+- O pedido do cliente nasce como `PENDING` e só vira `SCHEDULED` quando o administrador aceita no perfil. Enquanto isso, a vaga fica reservada.
+- Folgas de dias específicos ficam em `DayOff`. Horários sem atendimento continuam em `BlockedSlot`.
 
 ## Deploy (Vercel + Neon ou Supabase)
 

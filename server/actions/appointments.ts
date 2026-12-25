@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { cancelBooking, createBooking, rescheduleBooking } from "@/lib/booking";
+import { acceptBooking, cancelBooking, createBooking, rescheduleBooking } from "@/lib/booking";
 import { getDayAvailability, getRangeAvailability, nextOpenDates } from "@/lib/availability";
 import { monthBounds } from "@/lib/datetime";
 import { prisma } from "@/lib/prisma";
@@ -88,7 +88,22 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   revalidatePath("/admin/agenda");
+  revalidatePath("/perfil");
   return { ok: true, data: { id: created.appointment.id } };
+}
+
+export async function adminAcceptAppointmentAction(appointmentId: string): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "Acesso restrito ao administrador." };
+  const parsed = z.string().min(1).safeParse(appointmentId);
+  if (!parsed.success) return { ok: false, error: "Pedido inválido." };
+
+  const result = await acceptBooking(parsed.data);
+  if (!result.ok) return result;
+  revalidatePath("/perfil");
+  revalidatePath("/agendar");
+  revalidatePath("/admin/agenda");
+  return { ok: true, data: undefined };
 }
 
 export async function cancelAppointmentAction(appointmentId: string): Promise<ActionResult> {
@@ -157,10 +172,11 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
     dateISO: parsed.data.dateISO,
     startMin: parsed.data.startMin,
     note: parsed.data.note,
-  });
+  }, undefined, { confirmed: true });
   if (!created.ok) return created;
   revalidatePath("/admin/agenda");
   revalidatePath("/agendar");
+  revalidatePath("/perfil");
   return { ok: true, data: { id: created.appointment.id } };
 }
 
@@ -173,6 +189,9 @@ export async function adminUpdateStatusAction(
 
   const appointment = await prisma.appointment.findUnique({ where: { id: appointmentId } });
   if (!appointment) return { ok: false, error: "Agendamento não encontrado." };
+  if (appointment.status === "PENDING" && status !== "CANCELED") {
+    return { ok: false, error: "Aceite o pedido antes de alterar o status." };
+  }
 
   if (status === "CANCELED") {
     const result = await cancelBooking({
@@ -241,7 +260,7 @@ export async function toggleBlockSlotAction(dateISO: string, startMin: number): 
   }
 
   const taken = await prisma.appointment.findFirst({
-    where: { date: day, startMin, status: { in: ["SCHEDULED", "DONE"] } },
+    where: { date: day, startMin, status: { in: ["PENDING", "SCHEDULED", "DONE"] } },
   });
   if (taken) return { ok: false, error: "Este horário já está ocupado." };
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("cliente se cadastra e agenda um horário", async ({ page }) => {
+test("cliente se cadastra e agenda um horário", async ({ page, browser }) => {
   const suffix = String(Date.now()).slice(-8);
   const phone = `(44) 9${suffix.slice(0, 4)}-${suffix.slice(4)}`;
 
@@ -15,7 +15,7 @@ test("cliente se cadastra e agenda um horário", async ({ page }) => {
   await page.getByRole("link", { name: "Agendar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Agendar" })).toBeVisible();
 
-  const dayButton = page.locator("button").filter({ hasText: "vagas" }).first();
+  const dayButton = page.locator("button:not([disabled])").filter({ hasText: /vagas/ }).first();
   await dayButton.click();
   await expect(page.getByText("13 horários")).toBeVisible();
 
@@ -27,8 +27,23 @@ test("cliente se cadastra e agenda um horário", async ({ page }) => {
 
   await page.getByRole("button", { name: /Cabelo \+ Barba \+ Sobrancelha/ }).click();
   await page.getByRole("button", { name: "Confirmar agendamento" }).click();
-  await expect(page.getByRole("heading", { name: "Horário confirmado" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pedido enviado" })).toBeVisible();
 
   await page.getByRole("link", { name: "Voltar ao início" }).click();
+  await expect(page.getByText("PEDIDO AGUARDANDO")).toBeVisible();
+
+  const adminContext = await browser.newContext();
+  const admin = await adminContext.newPage();
+  await admin.goto("/entrar");
+  await admin.getByLabel("Telefone ou usuário").fill("admin");
+  await admin.getByLabel("PIN").fill("0000");
+  await admin.getByRole("button", { name: "Entrar" }).click();
+  await expect(admin).toHaveURL(/\/admin\/agenda/);
+  await admin.goto("/perfil");
+  await admin.getByRole("button", { name: "Aceitar" }).first().click();
+  await expect(admin.getByText("Pedido aceito.")).toBeVisible();
+
+  await page.goto("/perfil");
   await expect(page.getByText("PRÓXIMO AGENDAMENTO")).toBeVisible();
+  await adminContext.close();
 });

@@ -53,6 +53,7 @@ describe("duplicate booking", () => {
       startMin,
     });
     expect(first.ok).toBe(true);
+    if (first.ok) expect(first.appointment.status).toBe("PENDING");
 
     const second = await createBooking({
       userId: userIds[1],

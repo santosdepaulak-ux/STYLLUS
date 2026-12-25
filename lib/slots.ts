@@ -23,4 +23,4 @@ export function slotKey(isoDate: string, startMin: number): string {
   return `${isoDate}:${startMin}`;
 }
 
-export const OCCUPYING_STATUSES = ["SCHEDULED", "DONE"] as const;
+export const OCCUPYING_STATUSES = ["PENDING", "SCHEDULED", "DONE"] as const;

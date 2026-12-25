@@ -17,7 +17,9 @@ export async function getAdminDay(isoDate: string) {
     prisma.blockedSlot.findMany({ where: { date: day } }),
   ]);
 
-  const occupying = appointments.filter((item) => item.status === "SCHEDULED" || item.status === "DONE");
+  const occupying = appointments.filter(
+    (item) => item.status === "PENDING" || item.status === "SCHEDULED" || item.status === "DONE",
+  );
   const byStart = new Map(occupying.map((item) => [item.startMin, item]));
   const blockedSet = new Set(blocked.map((item) => item.startMin));
 

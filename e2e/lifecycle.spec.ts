@@ -54,7 +54,7 @@ test("dois clientes não reservam o mesmo horário e o cancelamento libera a vag
   expect(body.error).toContain("reservado");
 
   await pageA.goto("/perfil");
-  await expect(pageA.getByText("PRÓXIMO AGENDAMENTO")).toBeVisible();
+  await expect(pageA.getByText("PEDIDO AGUARDANDO")).toBeVisible();
   await pageA.getByRole("button", { name: "Cancelar" }).click();
   await pageA.getByRole("button", { name: "Confirmar cancelamento" }).click();
   await expect(pageA.getByText("Você não tem horário marcado.")).toBeVisible();

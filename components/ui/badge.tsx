@@ -3,6 +3,7 @@ import type { AppointmentStatus } from "@prisma/client";
 import { statusLabel } from "@/lib/status";
 
 const styles: Record<AppointmentStatus, string> = {
+  PENDING: "border-gold/40 bg-gold/10 text-gold-light",
   SCHEDULED: "border-gold/40 bg-gold/10 text-gold-light",
   DONE: "border-success/40 bg-success/10 text-success",
   CANCELED: "border-danger/40 bg-danger/10 text-danger",

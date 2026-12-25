@@ -31,6 +31,7 @@ type Upcoming = {
   startMin: number;
   serviceName: string;
   priceCents: number;
+  status?: "PENDING" | "SCHEDULED";
 };
 
 export function ProfilePanel({
@@ -41,6 +42,7 @@ export function ProfilePanel({
   upcoming,
   history,
   historyTotal,
+  pending = false,
 }: {
   name: string;
   phone: string;
@@ -49,6 +51,7 @@ export function ProfilePanel({
   upcoming: Upcoming[];
   history: HistoryItem[];
   historyTotal: number;
+  pending?: boolean;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(history);
@@ -100,15 +103,18 @@ export function ProfilePanel({
 
       {nextAppointment ? (
         <section className="rounded-xl border border-gold bg-gold/10 p-4">
-          <p className="text-xs tracking-[0.2em] text-gold">PRÓXIMO AGENDAMENTO</p>
+          <p className="text-xs tracking-[0.2em] text-gold">{pending ? "PEDIDO AGUARDANDO" : "PRÓXIMO AGENDAMENTO"}</p>
           <h2 className="mt-1 text-3xl">{formatLongDate(nextAppointment.dateISO)}</h2>
           <p className="text-gold-light">{formatMinutes(nextAppointment.startMin)}</p>
           <p>{nextAppointment.serviceName}</p>
           <p>{formatBRL(nextAppointment.priceCents)}</p>
+          {pending && <p className="mt-2 text-sm text-muted">Aguardando a barbearia aceitar este pedido.</p>}
           <div className="mt-4 flex gap-2">
-            <Button asChild variant="outline">
-              <Link href={`/agendar?reagendar=${nextAppointment.id}`}>Reagendar</Link>
-            </Button>
+            {!pending && (
+              <Button asChild variant="outline">
+                <Link href={`/agendar?reagendar=${nextAppointment.id}`}>Reagendar</Link>
+              </Button>
+            )}
             <Button type="button" variant="danger" onClick={() => setConfirmCancel(true)}>
               Cancelar
             </Button>

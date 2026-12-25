@@ -12,6 +12,7 @@ enum Role {
 }
 
 enum AppointmentStatus {
+  PENDING
   SCHEDULED
   DONE
   CANCELED
@@ -65,7 +66,7 @@ model Appointment {
   startMin   Int
   endMin     Int
   priceCents Int
-  status     AppointmentStatus @default(SCHEDULED)
+  status     AppointmentStatus @default(PENDING)
   note       String?
   slotKey    String?           @unique
   createdAt  DateTime          @default(now())
@@ -102,6 +103,13 @@ model Setting {
   slotMin          Int    @default(60)
   closedWeekdays   String @default("0")
   cancelCutoffMin  Int    @default(120)
+}
+
+model DayOff {
+  id        String   @id @default(cuid())
+  date      DateTime @unique
+  reason    String?
+  createdAt DateTime @default(now())
 }
 
 model BlockedSlot {

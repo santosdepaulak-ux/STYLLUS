@@ -12,6 +12,7 @@ export type DaySlot = {
 export type DayAvailability = {
   date: string;
   closed: boolean;
+  closedLabel: "Fechado" | "Folga" | null;
   past: boolean;
   total: number;
   available: number;
@@ -25,13 +26,18 @@ export async function getDayAvailability(
 ): Promise<DayAvailability> {
   const shop = settings ?? (await getSettings());
   const slots = generateDaySlots(shop.openMin, shop.closeMin, shop.slotMin);
-  const closed = isClosedWeekday(weekdayOfISO(isoDate), shop.closedWeekdays);
+  const weekdayClosed = isClosedWeekday(weekdayOfISO(isoDate), shop.closedWeekdays);
   const past = isPastDate(isoDate, now);
+  const day = dateOnly(isoDate);
+  const dayOff = await prisma.dayOff.findUnique({ where: { date: day } });
+  const closed = weekdayClosed || Boolean(dayOff);
+  const closedLabel = dayOff ? "Folga" : weekdayClosed ? "Fechado" : null;
 
   if (closed || past) {
     return {
       date: isoDate,
       closed,
+      closedLabel,
       past,
       total: slots.length,
       available: 0,
@@ -42,8 +48,6 @@ export async function getDayAvailability(
       })),
     };
   }
-
-  const day = dateOnly(isoDate);
   const [appointments, blocked] = await Promise.all([
     prisma.appointment.findMany({
       where: {
@@ -77,6 +81,7 @@ export async function getDayAvailability(
   return {
     date: isoDate,
     closed: false,
+    closedLabel: null,
     past: false,
     total: slots.length,
     available: detailed.filter((slot) => slot.available).length,

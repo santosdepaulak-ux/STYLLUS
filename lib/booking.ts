@@ -28,6 +28,10 @@ export async function assertSlotBookable(dateISO: string, startMin: number, now:
   if (isClosedWeekday(weekdayOfISO(dateISO), settings.closedWeekdays)) {
     return { ok: false as const, error: "A barbearia está fechada neste dia." };
   }
+  const dayOff = await prisma.dayOff.findUnique({ where: { date: dateOnly(dateISO) } });
+  if (dayOff) {
+    return { ok: false as const, error: "Este dia está marcado como folga." };
+  }
   if (isSlotStarted(dateISO, startMin, now)) {
     return { ok: false as const, error: "Este horário já passou." };
   }
@@ -43,7 +47,11 @@ export async function assertSlotBookable(dateISO: string, startMin: number, now:
   return { ok: true as const, settings };
 }
 
-export async function createBooking(input: BookInput, now: Date = new Date()) {
+export async function createBooking(
+  input: BookInput,
+  now: Date = new Date(),
+  options?: { confirmed?: boolean },
+) {
   const check = await assertSlotBookable(input.dateISO, input.startMin, now);
   if (!check.ok) return check;
 
@@ -86,7 +94,7 @@ export async function createBooking(input: BookInput, now: Date = new Date()) {
           startMin: input.startMin,
           endMin: input.startMin + service.durationMin,
           priceCents: service.priceCents,
-          status: "SCHEDULED",
+          status: options?.confirmed ? "SCHEDULED" : "PENDING",
           note: input.note?.trim() ? input.note.trim() : null,
           slotKey: key,
         },
@@ -109,6 +117,20 @@ export async function createBooking(input: BookInput, now: Date = new Date()) {
   }
 }
 
+export async function acceptBooking(appointmentId: string) {
+  const appointment = await prisma.appointment.findUnique({ where: { id: appointmentId } });
+  if (!appointment) return { ok: false as const, error: "Pedido não encontrado." };
+  if (appointment.status !== "PENDING") {
+    return { ok: false as const, error: "Este pedido já foi respondido." };
+  }
+
+  await prisma.appointment.update({
+    where: { id: appointment.id },
+    data: { status: "SCHEDULED" },
+  });
+  return { ok: true as const };
+}
+
 export async function cancelBooking(options: {
   appointmentId: string;
   actorId: string;
@@ -125,11 +147,11 @@ export async function cancelBooking(options: {
   if (options.actorRole !== "ADMIN" && appointment.userId !== options.actorId) {
     return { ok: false as const, error: "Você só pode cancelar os seus agendamentos." };
   }
-  if (appointment.status !== "SCHEDULED") {
+  if (appointment.status !== "SCHEDULED" && appointment.status !== "PENDING") {
     return { ok: false as const, error: "Este agendamento não pode ser cancelado." };
   }
 
-  if (options.actorRole !== "ADMIN") {
+  if (options.actorRole !== "ADMIN" && appointment.status === "SCHEDULED") {
     const settings = await getSettings();
     const start = zonedStart(toISODate(appointment.date), appointment.startMin);
     const cutoffMs = settings.cancelCutoffMin * 60 * 1000;

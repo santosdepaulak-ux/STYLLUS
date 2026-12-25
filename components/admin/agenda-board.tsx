@@ -16,6 +16,7 @@ import { formatMinutes, formatShortDate, todayISO, addDaysISO } from "@/lib/date
 import { formatBRL } from "@/lib/money";
 import { formatPhone, telHref, whatsappHref } from "@/lib/phone";
 import {
+  adminAcceptAppointmentAction,
   adminCreateAppointmentAction,
   adminRescheduleAction,
   adminUpdateStatusAction,
@@ -131,6 +132,7 @@ export function AgendaBoard({
         >
           <option value="todos">Todos</option>
           <option value="livre">Livres</option>
+          <option value="PENDING">Aguardando</option>
           <option value="SCHEDULED">Agendado</option>
           <option value="DONE">Concluído</option>
           <option value="CANCELED">Cancelado</option>
@@ -172,7 +174,34 @@ export function AgendaBoard({
                   <span className="mt-1 block text-sm text-muted">{row.blocked ? "Bloqueado" : "Livre"}</span>
                 )}
               </button>
-              {row.appointment ? <StatusBadge status={row.appointment.status} /> : (
+              {row.appointment ? (
+                <div className="flex items-center gap-2">
+                  <StatusBadge status={row.appointment.status} />
+                  {row.appointment.status === "PENDING" && (
+                    <Button
+                      type="button"
+                      onClick={async () => {
+                        const result = await adminAcceptAppointmentAction(row.appointment!.id);
+                        setMessage(result.ok ? "Pedido aceito." : result.error);
+                        router.refresh();
+                      }}
+                    >
+                      Aceitar
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={async () => {
+                      const result = await adminUpdateStatusAction(row.appointment!.id, "CANCELED");
+                      setMessage(result.ok ? "Horário desmarcado." : result.error);
+                      router.refresh();
+                    }}
+                  >
+                    Desmarcar
+                  </Button>
+                </div>
+              ) : (
                 <Button
                   type="button"
                   variant="ghost"
@@ -241,6 +270,19 @@ export function AgendaBoard({
               <div><dt className="text-muted">Reservado em</dt><dd>{new Date(selected.appointment.createdAt).toLocaleString("pt-BR")}</dd></div>
             </dl>
             <div className="mt-5 grid gap-2">
+              {selected.appointment.status === "PENDING" && (
+                <Button
+                  type="button"
+                  onClick={async () => {
+                    const result = await adminAcceptAppointmentAction(selected.appointment!.id);
+                    setMessage(result.ok ? "Pedido aceito." : result.error);
+                    setSelected(null);
+                    router.refresh();
+                  }}
+                >
+                  Aceitar pedido
+                </Button>
+              )}
               <Button type="button" variant="success" onClick={() => void updateStatus(selected.appointment!.id, "DONE")}>Marcar como concluído</Button>
               <Button type="button" variant="danger" onClick={() => void updateStatus(selected.appointment!.id, "CANCELED")}>Cancelar</Button>
               <Button type="button" variant="outline" onClick={() => void updateStatus(selected.appointment!.id, "NO_SHOW")}>Não compareceu</Button>

@@ -138,7 +138,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
       serviceName: selectedService.name,
       clientName,
     });
-    const message = `Olá! Confirmo meu horário na STYLLUS BARBEARIA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}.`;
+    const message = `Olá! Enviei um pedido de horário na STYLLUS BARBEARIA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}. Aguardo a confirmação.`;
     const shop = process.env.NEXT_PUBLIC_SHOP_WHATSAPP ?? "5544999990001";
 
     return (
@@ -146,7 +146,8 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
         <div className="mx-auto flex h-20 w-20 animate-check items-center justify-center rounded-full border border-gold bg-gold/15">
           <Check className="h-10 w-10 text-gold" aria-hidden />
         </div>
-        <h1 className="text-center text-4xl">Horário confirmado</h1>
+        <h1 className="text-center text-4xl">Pedido enviado</h1>
+        <p className="text-center text-sm text-muted">O horário só fica confirmado depois que a barbearia aceitar.</p>
         <div className="rounded-xl border border-gold/40 bg-surface p-4">
           <p>{formatLongDate(selectedDate)}</p>
           <p className="text-gold-light">{formatMinutes(startMin)}</p>
@@ -170,7 +171,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
           </Button>
           <Button asChild variant="outline">
             <a href={whatsappHref(shop, message)} target="_blank" rel="noreferrer">
-              Enviar confirmação no WhatsApp
+              Avisar no WhatsApp
             </a>
           </Button>
           <Button asChild variant="ghost">
@@ -264,7 +265,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
             {calendarCells.map((cell) => {
               if (!cell.day) return <div key={cell.key} />;
               const disabled = cell.day.closed || cell.day.past || cell.day.available === 0;
-              const label = cell.day.closed ? "Fechado" : cell.day.available === 0 && !cell.day.past ? "Sem vagas" : `${cell.day.available} vagas`;
+              const label = cell.day.closed ? (cell.day.closedLabel ?? "Fechado") : cell.day.available === 0 && !cell.day.past ? "Sem vagas" : `${cell.day.available} vagas`;
               return (
                 <button
                   key={cell.key}
@@ -277,13 +278,15 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                   className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-gold disabled:opacity-40 disabled:hover:translate-y-0"
                 >
                   <span>{Number(cell.day.date.slice(8))}</span>
-                  <span className="text-[10px] text-muted">{cell.day.closed ? "Fechado" : cell.day.past ? "" : cell.day.available === 0 ? "Sem vagas" : cell.day.available}</span>
+                  <span className="text-[10px] text-muted">{cell.day.closed ? (cell.day.closedLabel ?? "Fechado") : cell.day.past ? "" : cell.day.available === 0 ? "Sem vagas" : `${cell.day.available} vagas`}</span>
                 </button>
               );
             })}
           </div>
           <div className="flex gap-2 text-xs text-muted">
             <span>Fechado</span>
+            <span>·</span>
+            <span>Folga</span>
             <span>·</span>
             <span>Sem vagas</span>
           </div>
@@ -304,7 +307,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
                   >
                     <span className="block text-sm text-ink">{prefix}</span>
                     <span className="text-xs text-muted">
-                      {item.closed ? "Fechado" : `${item.available} vagas`}
+                      {item.closed ? (item.closedLabel ?? "Fechado") : `${item.available} vagas`}
                     </span>
                   </button>
                 );
