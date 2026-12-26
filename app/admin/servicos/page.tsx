@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { ServicesBoard } from "@/components/admin/services-board";
+import { getFeatures } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 
 export default async function AdminServicesPage() {
   const admin = await requireAdmin();
   if (!admin) redirect("/perfil");
+  const features = await getFeatures();
+  if (!features.services) redirect("/admin/configuracoes");
 
   const services = await prisma.service.findMany({
     orderBy: { sortOrder: "asc" },

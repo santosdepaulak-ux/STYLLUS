@@ -100,12 +100,30 @@ model Haircut {
 }
 
 model Setting {
-  id               Int    @id @default(1)
-  openMin          Int    @default(480)
-  closeMin         Int    @default(1260)
-  slotMin          Int    @default(60)
-  closedWeekdays   String @default("0")
-  cancelCutoffMin  Int    @default(120)
+  id               Int     @id @default(1)
+  openMin          Int     @default(480)
+  closeMin         Int     @default(1260)
+  slotMin          Int     @default(60)
+  closedWeekdays   String  @default("0")
+  cancelCutoffMin  Int     @default(120)
+  systemMode       String  @default("COMPLEX")
+  featureServices  Boolean @default(true)
+  featureCatalog   Boolean @default(true)
+  featureProfile   Boolean @default(true)
+  featureRequests  Boolean @default(true)
+  featureShop      Boolean @default(false)
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  priceCents  Int
+  stock       Int
+  imageUrl    String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Notification {

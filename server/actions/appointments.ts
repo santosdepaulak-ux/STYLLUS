@@ -7,12 +7,13 @@ import { getDayAvailability, getRangeAvailability, nextOpenDates } from "@/lib/a
 import { monthBounds } from "@/lib/datetime";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/session";
+import { getFeatures } from "@/lib/features";
 import type { ActionResult } from "@/lib/utils";
 import { normalizePhone } from "@/lib/phone";
 import bcrypt from "bcryptjs";
 
 const bookSchema = z.object({
-  serviceId: z.string().min(1),
+  serviceId: z.string().min(1).optional(),
   dateISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   startMin: z.number().int(),
   note: z.string().max(240).optional(),
@@ -60,6 +61,18 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
 
+  const features = await getFeatures();
+  let serviceId = parsed.data.serviceId;
+  if (!features.services || !serviceId) {
+    const fallback = await prisma.service.findFirst({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    });
+    if (!fallback) return { ok: false, error: "Nenhum serviço disponível para marcar o horário." };
+    if (!features.services) serviceId = fallback.id;
+  }
+  if (!serviceId) return { ok: false, error: "Escolha um serviço." };
+
   if (parsed.data.rescheduleId) {
     const moved = await rescheduleBooking({
       appointmentId: parsed.data.rescheduleId,
@@ -67,7 +80,7 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
       actorRole: user.role,
       dateISO: parsed.data.dateISO,
       startMin: parsed.data.startMin,
-      serviceId: parsed.data.serviceId,
+      serviceId,
     });
     if (!moved.ok) return moved;
     revalidatePath("/perfil");
@@ -79,11 +92,11 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
 
   const created = await createBooking({
     userId: user.id,
-    serviceId: parsed.data.serviceId,
+    serviceId,
     dateISO: parsed.data.dateISO,
     startMin: parsed.data.startMin,
     note: parsed.data.note,
-  });
+  }, undefined, { confirmed: !features.requests });
   if (!created.ok) return created;
 
   revalidatePath("/perfil");

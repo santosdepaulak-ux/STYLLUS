@@ -2,12 +2,18 @@ import { redirect } from "next/navigation";
 import { ProfilePanel } from "@/components/client/profile-panel";
 import { calculateProfileStats } from "@/lib/stats";
 import { todayISO, toISODate } from "@/lib/datetime";
+import { getFeatures } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
 export default async function ProfilePage() {
   const user = await requireUser();
   if (!user) redirect("/entrar");
+
+  if (user.role !== "ADMIN") {
+    const features = await getFeatures();
+    if (!features.profile) redirect("/agendar");
+  }
 
   if (user.role === "ADMIN") {
     return (

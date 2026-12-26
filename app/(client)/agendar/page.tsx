@@ -3,6 +3,7 @@ import { BookingWizard } from "@/components/client/booking-wizard";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
+import { getFeatures } from "@/lib/features";
 
 export default async function BookPage({
   searchParams,
@@ -13,6 +14,7 @@ export default async function BookPage({
   if (!user) redirect("/entrar");
   if (user.role === "ADMIN") redirect("/admin/pedidos");
   const params = await searchParams;
+  const features = await getFeatures();
   const [services, settings] = await Promise.all([
     prisma.service.findMany({
       where: { active: true },
@@ -36,6 +38,9 @@ export default async function BookPage({
       initialNote={note}
       rescheduleId={params.reagendar}
       closeMin={settings.closeMin}
+      chooseService={features.services}
+      requireApproval={features.requests}
+      homeHref={features.profile ? "/perfil" : "/agendar"}
       services={services.map((service) => ({
         id: service.id,
         name: service.name,

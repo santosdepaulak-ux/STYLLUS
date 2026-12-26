@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { CatalogBoard } from "@/components/admin/catalog-board";
+import { getFeatures } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 
 export default async function AdminCutsPage() {
   const admin = await requireAdmin();
   if (!admin) redirect("/perfil");
+  const features = await getFeatures();
+  if (!features.catalog) redirect("/admin/configuracoes");
   const cuts = await prisma.haircut.findMany({ orderBy: { sortOrder: "asc" } });
 
   return (

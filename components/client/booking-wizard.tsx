@@ -31,11 +31,25 @@ type WizardProps = {
   initialNote: string;
   rescheduleId?: string;
   closeMin: number;
+  chooseService: boolean;
+  requireApproval: boolean;
+  homeHref: string;
 };
 
-const STEPS = ["Dia", "Horário", "Serviço", "Confirmar"];
+const FULL_STEPS = ["Dia", "Horário", "Serviço", "Confirmar"];
+const SIMPLE_STEPS = ["Dia", "Horário", "Confirmar"];
 
-export function BookingWizard({ clientName, clientPhone, services, initialNote, rescheduleId, closeMin }: WizardProps) {
+export function BookingWizard({
+  clientName,
+  clientPhone,
+  services,
+  initialNote,
+  rescheduleId,
+  closeMin,
+  chooseService,
+  requireApproval,
+  homeHref,
+}: WizardProps) {
   const today = todayISO();
   const [step, setStep] = useState(0);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -51,7 +65,11 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<{ id: string } | null>(null);
 
-  const selectedService = services.find((service) => service.id === serviceId) ?? null;
+  const steps = chooseService ? FULL_STEPS : SIMPLE_STEPS;
+  const confirmStep = chooseService ? 3 : 2;
+  const selectedService = chooseService
+    ? services.find((service) => service.id === serviceId) ?? null
+    : services[0] ?? null;
 
   useEffect(() => {
     void refreshMonth(year, month);
@@ -80,12 +98,13 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
 
   function chooseSlot(slot: number) {
     setStartMin(slot);
-    setServiceId(null);
+    setServiceId(chooseService ? null : services[0]?.id ?? null);
     setStep(2);
   }
 
   async function confirm() {
-    if (!selectedDate || startMin === null || !serviceId || submitting) return;
+    const bookingServiceId = chooseService ? serviceId : services[0]?.id;
+    if (!selectedDate || startMin === null || !bookingServiceId || submitting) return;
     setSubmitting(true);
     setError("");
     if (day) {
@@ -98,7 +117,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
       });
     }
     const result = await bookAppointmentAction({
-      serviceId,
+      serviceId: bookingServiceId,
       dateISO: selectedDate,
       startMin,
       note,
@@ -138,13 +157,21 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
         <div className="mx-auto flex h-20 w-20 animate-check items-center justify-center rounded-full border border-blue bg-blue/10">
           <Check className="h-10 w-10 text-blue" aria-hidden />
         </div>
-        <h1 className="text-center text-4xl">Pedido enviado</h1>
-        <p className="text-center text-sm text-muted">O horário só fica confirmado depois que a barbearia aceitar.</p>
+        <h1 className="text-center text-4xl">{requireApproval ? "Pedido enviado" : "Horário marcado"}</h1>
+        <p className="text-center text-sm text-muted">
+          {requireApproval
+            ? "O horário só fica confirmado depois que a barbearia aceitar."
+            : "Seu horário já está confirmado."}
+        </p>
         <div className="rounded-xl border border-blue/40 bg-surface p-4">
           <p>{formatLongDate(selectedDate)}</p>
           <p className="text-blue">{formatMinutes(startMin)}</p>
-          <p>{selectedService.name}</p>
-          <p>{formatBRL(selectedService.priceCents)}</p>
+          {chooseService && (
+            <>
+              <p>{selectedService.name}</p>
+              <p>{formatBRL(selectedService.priceCents)}</p>
+            </>
+          )}
         </div>
         <div className="grid gap-3">
           <Button
@@ -167,7 +194,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
             </a>
           </Button>
           <Button asChild variant="ghost">
-            <Link href="/perfil">Voltar ao início</Link>
+            <Link href={homeHref}>Voltar ao início</Link>
           </Button>
         </div>
       </section>
@@ -178,11 +205,15 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
     <section className="space-y-5 animate-rise">
       <div>
         <h1 className="text-4xl">Agendar</h1>
-        <p className="text-sm text-muted">Escolha o dia, depois o horário e só então o serviço.</p>
+        <p className="text-sm text-muted">
+          {chooseService
+            ? "Escolha o dia, depois o horário e só então o serviço."
+            : "Escolha o dia e o horário."}
+        </p>
       </div>
 
-      <ol className="grid grid-cols-4 gap-2" aria-label="Progresso do agendamento">
-        {STEPS.map((label, index) => (
+      <ol className={`grid gap-2 ${steps.length === 4 ? "grid-cols-4" : "grid-cols-3"}`} aria-label="Progresso do agendamento">
+        {steps.map((label, index) => (
           <li key={label} className="text-center">
             <div className={`h-1 rounded-full ${index <= step ? "bg-blue" : "bg-line"}`} />
             <span className={`mt-1 block text-[11px] ${index === step ? "text-blue" : "text-muted"}`}>{label}</span>
@@ -300,7 +331,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
         </div>
       )}
 
-      {step === 2 && startMin !== null && (
+      {chooseService && step === 2 && startMin !== null && (
         <div className="space-y-3">
           <p className="text-sm text-muted">Escolha o serviço.</p>
           <div className="grid gap-3">
@@ -337,14 +368,18 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
         </div>
       )}
 
-      {step === 3 && selectedDate && startMin !== null && selectedService && (
+      {step === confirmStep && selectedDate && startMin !== null && selectedService && (
         <div className="space-y-4">
           <div className="rounded-xl border border-blue/40 bg-surface p-4">
-            <p>{formatLongDate(selectedDate)}</p>
-            <p className="text-blue">{formatMinutes(startMin)}</p>
-            <p>{selectedService.name}</p>
-            <p>{formatBRL(selectedService.priceCents)}</p>
-            <p className="text-sm text-muted">Duração: {formatDuration(selectedService.durationMin)}</p>
+          <p>{formatLongDate(selectedDate)}</p>
+          <p className="text-blue">{formatMinutes(startMin)}</p>
+          {chooseService && (
+            <>
+              <p>{selectedService.name}</p>
+              <p>{formatBRL(selectedService.priceCents)}</p>
+              <p className="text-sm text-muted">Duração: {formatDuration(selectedService.durationMin)}</p>
+            </>
+          )}
             <p className="mt-2 text-sm text-muted">{clientName}</p>
             <p className="text-sm text-muted">{formatPhone(clientPhone)}</p>
           </div>

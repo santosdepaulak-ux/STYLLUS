@@ -2,37 +2,56 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Scissors, UserRound, CalendarRange, LayoutGrid, Inbox, BadgeDollarSign } from "lucide-react";
+import { CalendarDays, Scissors, UserRound, CalendarRange, LayoutGrid, Inbox, BadgeDollarSign, Settings, ShoppingBag } from "lucide-react";
+import type { FeatureSet } from "@/lib/features";
 import { Logo } from "@/components/brand/logo";
 import { InstallAppButton } from "@/components/layout/install-app-button";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { cn } from "@/lib/utils";
 
-const clientLinks = [
-  { href: "/perfil", label: "Perfil", icon: UserRound },
-  { href: "/agendar", label: "Agendar", icon: CalendarDays },
-  { href: "/cortes", label: "Cortes", icon: Scissors },
-];
+function clientLinks(features: FeatureSet) {
+  return [
+    ...(features.profile ? [{ href: "/perfil", label: "Perfil", icon: UserRound }] : []),
+    { href: "/agendar", label: "Agendar", icon: CalendarDays },
+    ...(features.catalog ? [{ href: "/cortes", label: "Cortes", icon: Scissors }] : []),
+    ...(features.shop ? [{ href: "/loja", label: "Loja", icon: ShoppingBag }] : []),
+  ];
+}
 
-const adminLinks = [
-  { href: "/admin/agenda", label: "Agenda", icon: CalendarRange },
-  { href: "/admin/pedidos", label: "Pedidos", icon: Inbox },
-  { href: "/admin/servicos", label: "Serviços", icon: BadgeDollarSign },
-  { href: "/admin/cortes", label: "Catálogo", icon: LayoutGrid },
-  { href: "/perfil", label: "Perfil", icon: UserRound },
-];
+function adminLinks(features: FeatureSet) {
+  return [
+    { href: "/admin/agenda", label: "Agenda", icon: CalendarRange },
+    ...(features.requests ? [{ href: "/admin/pedidos", label: "Pedidos", icon: Inbox }] : []),
+    ...(features.services ? [{ href: "/admin/servicos", label: "Serviços", icon: BadgeDollarSign }] : []),
+    ...(features.catalog ? [{ href: "/admin/cortes", label: "Catálogo", icon: LayoutGrid }] : []),
+    ...(features.shop ? [{ href: "/admin/loja", label: "Loja", icon: ShoppingBag }] : []),
+    { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
+    { href: "/perfil", label: "Perfil", icon: UserRound },
+  ];
+}
+
+const DEFAULT_FEATURES: FeatureSet = {
+  mode: "COMPLEX",
+  services: true,
+  catalog: true,
+  profile: true,
+  requests: true,
+  shop: false,
+};
 
 export function AppShell({
   role,
   pendingCount = 0,
+  features = DEFAULT_FEATURES,
   children,
 }: {
   role: "CLIENT" | "ADMIN";
   pendingCount?: number;
+  features?: FeatureSet;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const links = role === "ADMIN" ? adminLinks : clientLinks;
+  const links = role === "ADMIN" ? adminLinks(features) : clientLinks(features);
 
   return (
     <div className="min-h-screen bg-bg text-ink">
@@ -85,7 +104,10 @@ export function AppShell({
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Navegação inferior"
       >
-        <ul className={cn("grid", role === "ADMIN" ? "grid-cols-5" : "grid-cols-3")}>
+        <ul
+          className="grid"
+          style={{ gridTemplateColumns: `repeat(${Math.max(links.length, 1)}, minmax(0, 1fr))` }}
+        >
           {links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             const Icon = link.icon;
@@ -99,7 +121,7 @@ export function AppShell({
                   )}
                 >
                   <Icon className="h-5 w-5" aria-hidden />
-                  {link.label}
+                  <span className="max-w-full truncate">{link.label === "Configurações" ? "Config" : link.label}</span>
                   {link.href === "/admin/pedidos" && pendingCount > 0 && (
                     <span className="absolute right-1 top-1 rounded-full bg-blue px-1.5 text-[10px] text-white">{pendingCount}</span>
                   )}

@@ -1,12 +1,15 @@
 import { redirect } from "next/navigation";
 import { RequestsBoard } from "@/components/admin/requests-board";
 import { toISODate } from "@/lib/datetime";
+import { getFeatures } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 
 export default async function AdminPedidosPage() {
   const admin = await requireAdmin();
   if (!admin) redirect("/perfil");
+  const features = await getFeatures();
+  if (!features.requests) redirect("/admin/agenda");
 
   const requests = await prisma.appointment.findMany({
     where: { status: "PENDING" },
