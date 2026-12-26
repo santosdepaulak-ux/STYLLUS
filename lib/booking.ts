@@ -4,6 +4,7 @@ import { dateOnly, isSlotStarted, toISODate, zonedStart } from "@/lib/datetime";
 import { getSettings } from "@/lib/settings";
 import { generateDaySlots, isClosedWeekday, OCCUPYING_STATUSES, slotKey } from "@/lib/slots";
 import { weekdayOfISO } from "@/lib/datetime";
+import { notifyAdminsOfRequest, notifyClientOfDecision } from "@/lib/notifications";
 
 export const SLOT_TAKEN_MESSAGE = "Esse horário acabou de ser reservado, escolha outro";
 
@@ -102,6 +103,10 @@ export async function createBooking(
       });
     });
 
+    if (appointment.status === "PENDING") {
+      await notifyAdminsOfRequest(appointment);
+    }
+
     return { ok: true as const, appointment };
   } catch (error) {
     if (error instanceof Error && error.message === "SLOT_TAKEN") {
@@ -118,7 +123,10 @@ export async function createBooking(
 }
 
 export async function acceptBooking(appointmentId: string) {
-  const appointment = await prisma.appointment.findUnique({ where: { id: appointmentId } });
+  const appointment = await prisma.appointment.findUnique({
+    where: { id: appointmentId },
+    include: { user: true },
+  });
   if (!appointment) return { ok: false as const, error: "Pedido não encontrado." };
   if (appointment.status !== "PENDING") {
     return { ok: false as const, error: "Este pedido já foi respondido." };
@@ -128,6 +136,7 @@ export async function acceptBooking(appointmentId: string) {
     where: { id: appointment.id },
     data: { status: "SCHEDULED" },
   });
+  await notifyClientOfDecision(appointment, "accepted", true);
   return { ok: true as const };
 }
 
@@ -140,6 +149,7 @@ export async function cancelBooking(options: {
   const now = options.now ?? new Date();
   const appointment = await prisma.appointment.findUnique({
     where: { id: options.appointmentId },
+    include: { user: true },
   });
   if (!appointment) {
     return { ok: false as const, error: "Agendamento não encontrado." };
@@ -167,6 +177,10 @@ export async function cancelBooking(options: {
     where: { id: appointment.id },
     data: { status: "CANCELED", slotKey: null },
   });
+
+  if (options.actorRole === "ADMIN") {
+    await notifyClientOfDecision(appointment, "canceled", appointment.status === "PENDING");
+  }
 
   return { ok: true as const };
 }
