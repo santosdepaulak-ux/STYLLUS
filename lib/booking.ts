@@ -144,6 +144,7 @@ export async function cancelBooking(options: {
   appointmentId: string;
   actorId: string;
   actorRole: "CLIENT" | "ADMIN";
+  reason?: string;
   now?: Date;
 }) {
   const now = options.now ?? new Date();
@@ -161,6 +162,14 @@ export async function cancelBooking(options: {
     return { ok: false as const, error: "Este agendamento não pode ser cancelado." };
   }
 
+  const reason = options.reason?.trim() ?? "";
+  if (options.actorRole === "ADMIN" && reason.length < 3) {
+    return { ok: false as const, error: "Escreva o motivo do cancelamento." };
+  }
+  if (reason.length > 240) {
+    return { ok: false as const, error: "O motivo pode ter no máximo 240 caracteres." };
+  }
+
   if (options.actorRole !== "ADMIN" && appointment.status === "SCHEDULED") {
     const settings = await getSettings();
     const start = zonedStart(toISODate(appointment.date), appointment.startMin);
@@ -175,11 +184,16 @@ export async function cancelBooking(options: {
 
   await prisma.appointment.update({
     where: { id: appointment.id },
-    data: { status: "CANCELED", slotKey: null },
+    data: {
+      status: "CANCELED",
+      slotKey: null,
+      cancelReason: options.actorRole === "ADMIN" ? reason : null,
+      cancelNoticeSeenAt: null,
+    },
   });
 
   if (options.actorRole === "ADMIN") {
-    await notifyClientOfDecision(appointment, "canceled", appointment.status === "PENDING");
+    await notifyClientOfDecision(appointment, "canceled", appointment.status === "PENDING", reason);
   }
 
   return { ok: true as const };

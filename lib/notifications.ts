@@ -29,8 +29,10 @@ export async function notifyClientOfDecision(
   appointment: AppointmentNotice,
   decision: "accepted" | "canceled",
   wasPending: boolean,
+  reason?: string,
 ) {
   const accepted = decision === "accepted";
+  const motive = reason?.trim() ? ` Motivo: ${reason.trim()}` : "";
   await prisma.notification.create({
     data: {
       userId: appointment.userId,
@@ -38,8 +40,8 @@ export async function notifyClientOfDecision(
       body: accepted
         ? `Seu pedido para ${when(appointment)} foi aceito.`
         : wasPending
-          ? `Seu pedido para ${when(appointment)} foi recusado.`
-          : `Seu horário de ${when(appointment)} foi cancelado.`,
+          ? `Seu pedido para ${when(appointment)} foi recusado.${motive}`
+          : `Seu horário de ${when(appointment)} foi cancelado.${motive}`,
       href: "/perfil",
     },
   });
