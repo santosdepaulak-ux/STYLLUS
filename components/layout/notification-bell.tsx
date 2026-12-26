@@ -70,7 +70,7 @@ export function NotificationBell() {
     <div className="relative">
       <button
         type="button"
-        className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink"
+        className="relative z-50 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink"
         aria-label={unread > 0 ? `Notificações, ${unread} não lidas` : "Notificações"}
         aria-expanded={open}
         onClick={() => void toggle()}
