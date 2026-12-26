@@ -33,7 +33,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-line bg-surface px-4 py-6 md:flex md:flex-col">
+      <aside className="fixed inset-y-0 left-0 hidden w-56 border-r border-line bg-surface px-4 py-5 md:flex md:flex-col">
         <Logo />
         <div className="barber-stripe mt-4 rounded-full" aria-hidden />
         <nav className="mt-8 flex flex-col gap-1" aria-label="Navegação principal">
@@ -60,8 +60,8 @@ export function AppShell({
         </nav>
       </aside>
 
-      <div className="md:pl-60">
-        <header className="flex items-center justify-between border-b border-line px-4 py-3 md:hidden">
+      <div className="md:pl-56">
+        <header className="flex items-center justify-start border-b border-line px-4 py-2 md:hidden">
           <Logo />
         </header>
         <main className="safe-bottom mx-auto w-full max-w-5xl px-4 py-5">{children}</main>

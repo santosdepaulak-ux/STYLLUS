@@ -53,7 +53,7 @@ export function RazorReveal() {
           </g>
         </svg>
       </div>
-      <img className="razor-logo" src="/brand/logo.png" alt="" />
+      <p className="razor-caption">STYLLUS</p>
     </div>,
     document.body,
   );

@@ -17,8 +17,8 @@ export function Logo({
       priority={priority}
       className={
         hero
-          ? "mx-auto h-auto w-full max-w-[300px]"
-          : "h-auto w-[148px] max-w-full object-contain object-left md:w-[156px]"
+          ? "mx-auto h-auto w-full max-w-[248px]"
+          : "h-auto w-[108px] max-w-full object-contain object-left"
       }
     />
   );
