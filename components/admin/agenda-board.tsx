@@ -114,7 +114,9 @@ export function AgendaBoard({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" aria-label="Dia anterior" onClick={() => go(addDaysISO(dateISO, -1))}>‹</Button>
-        <Button type="button" variant="outline" onClick={() => go(todayISO())}>Hoje</Button>
+        <Button type="button" variant="outline" onClick={() => go(todayISO())}>
+          {dateISO < todayISO() ? "Passado" : dateISO > todayISO() ? "Futuro" : "Hoje"}
+        </Button>
         <Button type="button" variant="outline" aria-label="Próximo dia" onClick={() => go(addDaysISO(dateISO, 1))}>›</Button>
         <Input type="date" value={dateISO} onChange={(event) => go(event.target.value)} className="max-w-44" aria-label="Escolher data" />
         <p className="text-sm text-muted">{formatShortDate(dateISO)}</p>
