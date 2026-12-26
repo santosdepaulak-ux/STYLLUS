@@ -1,4 +1,4 @@
-const CACHE = "styllus-v1";
+const CACHE = "styllus-v2";
 const PRECACHE = ["/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
