@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   ColumnDef,
@@ -70,6 +71,10 @@ export function AgendaBoard({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Row | null>(null);
   const [creating, setCreating] = useState(false);
+  const [canceling, setCanceling] = useState<NonNullable<Row["appointment"]> | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   const filtered = useMemo(() => {
@@ -114,7 +119,9 @@ export function AgendaBoard({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" aria-label="Dia anterior" onClick={() => go(addDaysISO(dateISO, -1))}>‹</Button>
-        <Button type="button" variant="outline" onClick={() => go(todayISO())}>Hoje</Button>
+        <Button type="button" variant="outline" onClick={() => go(todayISO())}>
+          {dateISO < todayISO() ? "Passado" : dateISO > todayISO() ? "Futuro" : "Hoje"}
+        </Button>
         <Button type="button" variant="outline" aria-label="Próximo dia" onClick={() => go(addDaysISO(dateISO, 1))}>›</Button>
         <Input type="date" value={dateISO} onChange={(event) => go(event.target.value)} className="max-w-44" aria-label="Escolher data" />
         <p className="text-sm text-muted">{formatShortDate(dateISO)}</p>
@@ -235,15 +242,7 @@ export function AgendaBoard({
                       Aceitar
                     </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="danger"
-                    onClick={async () => {
-                      const result = await adminUpdateStatusAction(row.appointment!.id, "CANCELED");
-                      setMessage(result.ok ? "Horário desmarcado." : result.error);
-                      router.refresh();
-                    }}
-                  >
+                  <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(row.appointment); }}>
                     Desmarcar
                   </Button>
                 </div>
@@ -330,7 +329,7 @@ export function AgendaBoard({
                 </Button>
               )}
               <Button type="button" variant="success" onClick={() => void updateStatus(selected.appointment!.id, "DONE")}>Marcar como concluído</Button>
-              <Button type="button" variant="danger" onClick={() => void updateStatus(selected.appointment!.id, "CANCELED")}>Cancelar</Button>
+              <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(selected.appointment); }}>Cancelar</Button>
               <Button type="button" variant="outline" onClick={() => void updateStatus(selected.appointment!.id, "NO_SHOW")}>Não compareceu</Button>
               <Button
                 type="button"
@@ -356,6 +355,52 @@ export function AgendaBoard({
             </div>
           </div>
         </div>
+      )}
+
+      {canceling && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 px-4" role="dialog" aria-modal="true" aria-labelledby="admin-cancel-title">
+          <div className="w-full max-w-sm rounded-xl border border-line bg-surface p-5">
+            <h2 id="admin-cancel-title" className="text-3xl">Desmarcar horário?</h2>
+            <p className="mt-2 text-sm text-ink">
+              Você tem certeza que quer desmarcar o horário com “{canceling.clientName}” para o dia {formatShortDate(canceling.dateISO)} e horário {formatMinutes(canceling.startMin)}?
+            </p>
+            <label className="mt-3 block text-sm text-muted" htmlFor="cancel-reason">Motivo do cancelamento</label>
+            <textarea
+              id="cancel-reason"
+              className="mt-1 min-h-24 w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink"
+              maxLength={240}
+              value={cancelReason}
+              onChange={(event) => setCancelReason(event.target.value)}
+              placeholder="Escreva o motivo para o cliente"
+            />
+            {cancelError && <p className="mt-2 text-sm text-red" role="alert">{cancelError}</p>}
+            <div className="mt-4 flex gap-2">
+              <Button type="button" variant="outline" disabled={cancelBusy} onClick={() => setCanceling(null)}>Voltar</Button>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={cancelBusy || cancelReason.trim().length < 3}
+                onClick={async () => {
+                  setCancelBusy(true);
+                  setCancelError("");
+                  const result = await adminUpdateStatusAction(canceling.id, "CANCELED", cancelReason);
+                  setCancelBusy(false);
+                  if (!result.ok) {
+                    setCancelError(result.error);
+                    return;
+                  }
+                  setMessage("Horário desmarcado.");
+                  setCanceling(null);
+                  setSelected(null);
+                  router.refresh();
+                }}
+              >
+                Confirmar
+              </Button>
+            </div>
+          </div>
+        </div>,
+        document.body,
       )}
 
       {creating && (

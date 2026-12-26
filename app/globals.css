@@ -97,9 +97,121 @@ h3,
 
 .auth-screen {
   background:
-    radial-gradient(circle at 16% 14%, rgba(29, 78, 216, 0.12), transparent 30%),
-    radial-gradient(circle at 88% 86%, rgba(220, 38, 38, 0.1), transparent 28%),
-    #ffffff;
+    radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.28), transparent 34%),
+    radial-gradient(circle at 92% 88%, rgba(220, 38, 38, 0.22), transparent 32%),
+    linear-gradient(160deg, #f8fbff 0%, #ffffff 46%, #fff7f7 100%);
+}
+
+.auth-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.auth-orb-blue {
+  width: 280px;
+  height: 280px;
+  left: -80px;
+  top: -40px;
+  background: rgba(29, 78, 216, 0.38);
+  animation: auth-drift 9s ease-in-out infinite;
+}
+
+.auth-orb-red {
+  width: 240px;
+  height: 240px;
+  right: -70px;
+  bottom: -30px;
+  background: rgba(220, 38, 38, 0.3);
+  animation: auth-drift 11s ease-in-out infinite reverse;
+}
+
+.auth-orb-shine {
+  width: 180px;
+  height: 180px;
+  left: 42%;
+  top: 18%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: auth-pulse 6s ease-in-out infinite;
+}
+
+.auth-pole {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: repeating-linear-gradient(
+    180deg,
+    #1d4ed8 0 18px,
+    #ffffff 18px 24px,
+    #dc2626 24px 42px,
+    #0a0a0a 42px 48px
+  );
+  background-size: 100% 96px;
+  animation: auth-pole 2.8s linear infinite;
+}
+
+.auth-card {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 22px 20px 24px;
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(29, 78, 216, 0.06);
+  backdrop-filter: blur(16px);
+}
+
+.auth-submit {
+  background: linear-gradient(90deg, #0a0a0a, #1d4ed8 58%, #dc2626);
+  background-size: 160% 100%;
+  color: white;
+  animation: auth-button 5s ease infinite;
+}
+
+.auth-submit:hover {
+  filter: brightness(1.06);
+}
+
+@keyframes auth-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, 18px, 0) scale(1.08);
+  }
+}
+
+@keyframes auth-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes auth-pole {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 96px;
+  }
+}
+
+@keyframes auth-button {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .razor-reveal {
@@ -108,7 +220,7 @@ h3,
   z-index: 80;
   display: grid;
   place-items: center;
-  background: #070708;
+  background: #ffffff;
   animation: razor-screen-in 280ms ease both;
 }
 
@@ -116,17 +228,17 @@ h3,
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(circle at 50% 46%, rgba(232, 205, 138, 0.34), transparent 28%),
-    radial-gradient(circle at 32% 62%, rgba(200, 162, 74, 0.22), transparent 26%),
-    radial-gradient(circle at 70% 38%, rgba(255, 244, 214, 0.16), transparent 22%);
+    radial-gradient(circle at 50% 46%, rgba(10, 10, 10, 0.06), transparent 30%),
+    radial-gradient(circle at 28% 62%, rgba(29, 78, 216, 0.22), transparent 28%),
+    radial-gradient(circle at 74% 36%, rgba(220, 38, 38, 0.2), transparent 26%);
   filter: blur(8px);
   animation: razor-aurora 1700ms ease both;
 }
 
 .razor-stage {
   position: relative;
-  width: min(78vw, 280px);
-  height: 180px;
+  width: min(86vw, 420px);
+  height: 260px;
 }
 
 .razor-orb {
@@ -141,7 +253,7 @@ h3,
   height: 120px;
   left: 18%;
   top: 18%;
-  background: rgba(232, 205, 138, 0.55);
+  background: rgba(29, 78, 216, 0.38);
 }
 
 .razor-orb-b {
@@ -149,7 +261,7 @@ h3,
   height: 90px;
   right: 8%;
   top: 8%;
-  background: rgba(255, 248, 230, 0.4);
+  background: rgba(220, 38, 38, 0.32);
 }
 
 .razor-svg {
@@ -157,7 +269,7 @@ h3,
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 18px rgba(232, 205, 138, 0.45));
+  filter: drop-shadow(0 10px 18px rgba(10, 10, 10, 0.16));
 }
 
 .razor-blade {
@@ -174,8 +286,9 @@ h3,
   position: absolute;
   bottom: 18%;
   font-family: var(--font-bebas), sans-serif;
+  font-size: 2rem;
   letter-spacing: 0.28em;
-  color: #e8cd8a;
+  color: #0a0a0a;
   animation: razor-caption 1700ms ease both;
 }
 
@@ -257,6 +370,9 @@ h3,
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-check,
+  .auth-orb,
+  .auth-pole,
+  .auth-submit,
   .razor-reveal,
   .razor-reveal * {
     animation: none !important;

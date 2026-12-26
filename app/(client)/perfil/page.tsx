@@ -70,6 +70,7 @@ export default async function ProfilePage() {
         serviceName: item.service.name,
         priceCents: item.priceCents,
         status: item.status,
+        cancelReason: item.cancelReason,
       }))}
       historyTotal={historyAll.length}
       pending={upcoming[0]?.status === "PENDING"}

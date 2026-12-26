@@ -23,6 +23,7 @@ type HistoryItem = {
   serviceName: string;
   priceCents: number;
   status: AppointmentStatus;
+  cancelReason?: string | null;
 };
 
 type Upcoming = {
@@ -153,6 +154,9 @@ export function ProfilePanel({
                 <div>
                   <p>{formatShortDate(item.dateISO)} · {formatMinutes(item.startMin)}</p>
                   <p className="text-sm text-muted">{item.serviceName} · {formatBRL(item.priceCents)}</p>
+                  {item.status === "CANCELED" && item.cancelReason ? (
+                    <p className="mt-1 text-sm text-ink">Motivo: {item.cancelReason}</p>
+                  ) : null}
                 </div>
                 <StatusBadge status={item.status} />
               </li>

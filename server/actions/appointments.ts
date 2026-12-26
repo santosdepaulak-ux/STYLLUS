@@ -109,16 +109,21 @@ export async function adminAcceptAppointmentAction(appointmentId: string): Promi
   return { ok: true, data: undefined };
 }
 
-export async function cancelAppointmentAction(appointmentId: string): Promise<ActionResult> {
+const cancelReasonSchema = z.string().trim().max(240);
+
+export async function cancelAppointmentAction(appointmentId: string, reason?: string): Promise<ActionResult> {
   const user = await requireUser();
   if (!user) return { ok: false, error: "Faça login para continuar." };
   const parsed = z.string().min(1).safeParse(appointmentId);
   if (!parsed.success) return { ok: false, error: "Agendamento inválido." };
+  const parsedReason = reason === undefined ? undefined : cancelReasonSchema.safeParse(reason);
+  if (parsedReason && !parsedReason.success) return { ok: false, error: "O motivo pode ter no máximo 240 caracteres." };
 
   const result = await cancelBooking({
     appointmentId: parsed.data,
     actorId: user.id,
     actorRole: user.role,
+    reason: parsedReason?.data,
   });
   if (!result.ok) return result;
   revalidatePath("/perfil");
@@ -188,6 +193,7 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
 export async function adminUpdateStatusAction(
   appointmentId: string,
   status: "DONE" | "CANCELED" | "NO_SHOW",
+  reason?: string,
 ): Promise<ActionResult> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, error: "Acesso restrito ao administrador." };
@@ -199,10 +205,13 @@ export async function adminUpdateStatusAction(
   }
 
   if (status === "CANCELED") {
+    const parsedReason = reason === undefined ? undefined : cancelReasonSchema.safeParse(reason);
+    if (parsedReason && !parsedReason.success) return { ok: false, error: "O motivo pode ter no máximo 240 caracteres." };
     const result = await cancelBooking({
       appointmentId,
       actorId: admin.id,
       actorRole: "ADMIN",
+      reason: parsedReason?.data,
     });
     if (!result.ok) return result;
   } else {
@@ -219,6 +228,27 @@ export async function adminUpdateStatusAction(
     revalidatePath("/admin/pedidos");
   revalidatePath("/perfil");
   revalidatePath("/agendar");
+  return { ok: true, data: undefined };
+}
+
+export async function dismissCancelNoticeAction(appointmentId: string): Promise<ActionResult> {
+  const user = await requireUser();
+  if (!user) return { ok: false, error: "Faça login para continuar." };
+  const parsed = z.string().min(1).safeParse(appointmentId);
+  if (!parsed.success) return { ok: false, error: "Agendamento inválido." };
+
+  await prisma.appointment.updateMany({
+    where: {
+      id: parsed.data,
+      userId: user.id,
+      status: "CANCELED",
+      cancelReason: { not: null },
+    },
+    data: { cancelNoticeSeenAt: new Date() },
+  });
+  revalidatePath("/perfil");
+  revalidatePath("/agendar");
+  revalidatePath("/cortes");
   return { ok: true, data: undefined };
 }
 

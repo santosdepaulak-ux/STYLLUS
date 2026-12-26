@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/icons/icon-192.png",
+    icon: "/brand/logo.png",
     apple: "/icons/icon-192.png",
   },
 };
@@ -41,6 +41,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body className={`${inter.variable} ${bebas.variable} antialiased`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__styllusInstallPrompt=e;});",
+          }}
+        />
         {children}
         <PwaRegister />
       </body>

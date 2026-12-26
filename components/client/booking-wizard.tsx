@@ -6,7 +6,7 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatLongDate, formatMinutes, formatMonthTitle, todayISO } from "@/lib/datetime";
-import { formatBRL } from "@/lib/money";
+import { formatBRL, formatDuration } from "@/lib/money";
 import { formatPhone, whatsappHref } from "@/lib/phone";
 import { buildAppointmentICS } from "@/lib/ics";
 import {
@@ -30,11 +30,12 @@ type WizardProps = {
   services: ServiceOption[];
   initialNote: string;
   rescheduleId?: string;
+  closeMin: number;
 };
 
 const STEPS = ["Dia", "Horário", "Serviço", "Confirmar"];
 
-export function BookingWizard({ clientName, clientPhone, services, initialNote, rescheduleId }: WizardProps) {
+export function BookingWizard({ clientName, clientPhone, services, initialNote, rescheduleId, closeMin }: WizardProps) {
   const today = todayISO();
   const [step, setStep] = useState(0);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -301,25 +302,28 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
 
       {step === 2 && startMin !== null && (
         <div className="space-y-3">
-          <p className="text-sm text-muted">Duração: 1 hora</p>
+          <p className="text-sm text-muted">Escolha o serviço.</p>
           <div className="grid gap-3">
             {services.map((service) => {
               const selected = service.id === serviceId;
+              const fits = serviceFits(startMin, service.durationMin, day, closeMin);
               return (
                 <button
                   key={service.id}
                   type="button"
+                  disabled={!fits}
                   onClick={() => {
                     setServiceId(service.id);
                     setStep(3);
                   }}
-                  className={`rounded-xl border bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 ${selected ? "border-blue" : "border-line"}`}
+                  className={`rounded-xl border bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 ${selected ? "border-blue" : "border-line"}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-lg text-ink">{service.name}</p>
                       <p className="text-sm text-muted">{service.description}</p>
-                      <p className="mt-1 text-xs text-muted">Duração: 1 hora</p>
+                      <p className="mt-1 text-xs text-muted">Duração: {formatDuration(service.durationMin)}</p>
+                      {!fits && <p className="mt-1 text-xs text-danger">Não cabe neste horário.</p>}
                     </div>
                     <div className="text-right">
                       <p className="font-display text-3xl text-blue">{formatBRL(service.priceCents)}</p>
@@ -340,6 +344,7 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
             <p className="text-blue">{formatMinutes(startMin)}</p>
             <p>{selectedService.name}</p>
             <p>{formatBRL(selectedService.priceCents)}</p>
+            <p className="text-sm text-muted">Duração: {formatDuration(selectedService.durationMin)}</p>
             <p className="mt-2 text-sm text-muted">{clientName}</p>
             <p className="text-sm text-muted">{formatPhone(clientPhone)}</p>
           </div>
@@ -354,4 +359,13 @@ export function BookingWizard({ clientName, clientPhone, services, initialNote, 
       )}
     </section>
   );
+}
+
+function serviceFits(startMin: number, durationMin: number, day: DayAvailability | null, closeMin: number) {
+  if (!day) return false;
+  const endMin = startMin + durationMin;
+  if (endMin > closeMin) return false;
+  return day.slots
+    .filter((slot) => slot.startMin > startMin && slot.startMin < endMin)
+    .every((slot) => slot.available);
 }

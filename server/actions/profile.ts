@@ -91,6 +91,7 @@ export async function loadMoreHistoryAction(skip: number) {
       serviceName: item.service.name,
       priceCents: item.priceCents,
       status: item.status,
+      cancelReason: item.cancelReason,
     })),
   };
 }
