@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { BookingWizard } from "@/components/client/booking-wizard";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
 
 export default async function BookPage({
   searchParams,
@@ -12,10 +13,13 @@ export default async function BookPage({
   if (!user) redirect("/entrar");
   if (user.role === "ADMIN") redirect("/admin/pedidos");
   const params = await searchParams;
-  const services = await prisma.service.findMany({
-    where: { active: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  const [services, settings] = await Promise.all([
+    prisma.service.findMany({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+    getSettings(),
+  ]);
 
   let note = params.obs ?? "";
   if (params.reagendar) {
@@ -31,6 +35,7 @@ export default async function BookPage({
       clientPhone={user.phone}
       initialNote={note}
       rescheduleId={params.reagendar}
+      closeMin={settings.closeMin}
       services={services.map((service) => ({
         id: service.id,
         name: service.name,

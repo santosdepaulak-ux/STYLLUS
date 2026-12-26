@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Scissors, UserRound, CalendarRange, LayoutGrid, Inbox } from "lucide-react";
+import { CalendarDays, Scissors, UserRound, CalendarRange, LayoutGrid, Inbox, BadgeDollarSign } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { InstallAppButton } from "@/components/layout/install-app-button";
 import { NotificationBell } from "@/components/layout/notification-bell";
@@ -17,6 +17,7 @@ const clientLinks = [
 const adminLinks = [
   { href: "/admin/agenda", label: "Agenda", icon: CalendarRange },
   { href: "/admin/pedidos", label: "Pedidos", icon: Inbox },
+  { href: "/admin/servicos", label: "Serviços", icon: BadgeDollarSign },
   { href: "/admin/cortes", label: "Catálogo", icon: LayoutGrid },
   { href: "/perfil", label: "Perfil", icon: UserRound },
 ];
@@ -84,7 +85,7 @@ export function AppShell({
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Navegação inferior"
       >
-        <ul className={cn("grid", role === "ADMIN" ? "grid-cols-4" : "grid-cols-3")}>
+        <ul className={cn("grid", role === "ADMIN" ? "grid-cols-5" : "grid-cols-3")}>
           {links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
             const Icon = link.icon;
@@ -93,14 +94,14 @@ export function AppShell({
                 <Link
                   href={link.href}
                   className={cn(
-                    "relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px]",
+                    "relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] leading-tight",
                     active ? "text-blue" : "text-muted",
                   )}
                 >
                   <Icon className="h-5 w-5" aria-hidden />
                   {link.label}
                   {link.href === "/admin/pedidos" && pendingCount > 0 && (
-                    <span className="absolute right-3 top-1 rounded-full bg-blue px-1.5 text-[10px] text-white">{pendingCount}</span>
+                    <span className="absolute right-1 top-1 rounded-full bg-blue px-1.5 text-[10px] text-white">{pendingCount}</span>
                   )}
                 </Link>
               </li>

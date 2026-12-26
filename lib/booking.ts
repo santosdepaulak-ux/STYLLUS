@@ -62,30 +62,18 @@ export async function createBooking(
   if (!service) {
     return { ok: false as const, error: "Serviço indisponível." };
   }
+  if (input.startMin + service.durationMin > check.settings.closeMin) {
+    return { ok: false as const, error: "Esse serviço não cabe antes do fechamento." };
+  }
 
   const day = dateOnly(input.dateISO);
   const key = slotKey(input.dateISO, input.startMin);
+  const endMin = input.startMin + service.durationMin;
 
   try {
     const appointment = await prisma.$transaction(async (tx) => {
-      const taken = await tx.appointment.findFirst({
-        where: {
-          date: day,
-          startMin: input.startMin,
-          status: { in: [...OCCUPYING_STATUSES] },
-        },
-        select: { id: true },
-      });
-      if (taken) {
-        throw new Error("SLOT_TAKEN");
-      }
-
-      const blocked = await tx.blockedSlot.findUnique({
-        where: { date_startMin: { date: day, startMin: input.startMin } },
-      });
-      if (blocked) {
-        throw new Error("SLOT_BLOCKED");
-      }
+      const conflict = await durationConflict(tx, day, input.startMin, endMin);
+      if (conflict) throw new Error(conflict);
 
       return tx.appointment.create({
         data: {
@@ -245,22 +233,18 @@ export async function rescheduleBooking(options: {
     if (!nextService) return { ok: false as const, error: "Serviço indisponível." };
     service = nextService;
   }
+  if (options.startMin + service.durationMin > check.settings.closeMin) {
+    return { ok: false as const, error: "Esse serviço não cabe antes do fechamento." };
+  }
 
   const day = dateOnly(options.dateISO);
   const key = slotKey(options.dateISO, options.startMin);
+  const endMin = options.startMin + service.durationMin;
 
   try {
     const updated = await prisma.$transaction(async (tx) => {
-      const taken = await tx.appointment.findFirst({
-        where: {
-          date: day,
-          startMin: options.startMin,
-          status: { in: [...OCCUPYING_STATUSES] },
-          id: { not: appointment.id },
-        },
-        select: { id: true },
-      });
-      if (taken) throw new Error("SLOT_TAKEN");
+      const conflict = await durationConflict(tx, day, options.startMin, endMin, appointment.id);
+      if (conflict) throw new Error(conflict);
 
       return tx.appointment.update({
         where: { id: appointment.id },
@@ -280,9 +264,40 @@ export async function rescheduleBooking(options: {
     if (error instanceof Error && error.message === "SLOT_TAKEN") {
       return { ok: false as const, error: SLOT_TAKEN_MESSAGE };
     }
+    if (error instanceof Error && error.message === "SLOT_BLOCKED") {
+      return { ok: false as const, error: "Este horário está bloqueado." };
+    }
     if (isUniqueConflict(error)) {
       return { ok: false as const, error: SLOT_TAKEN_MESSAGE };
     }
     throw error;
   }
+}
+
+async function durationConflict(
+  tx: Prisma.TransactionClient,
+  day: Date,
+  startMin: number,
+  endMin: number,
+  ignoreId?: string,
+) {
+  const appointments = await tx.appointment.findMany({
+    where: {
+      date: day,
+      status: { in: [...OCCUPYING_STATUSES] },
+      ...(ignoreId ? { id: { not: ignoreId } } : {}),
+    },
+    select: { startMin: true, endMin: true },
+  });
+  if (appointments.some((item) => startMin < item.endMin && item.startMin < endMin)) {
+    return "SLOT_TAKEN";
+  }
+  const blocked = await tx.blockedSlot.findMany({
+    where: { date: day },
+    select: { startMin: true },
+  });
+  if (blocked.some((item) => item.startMin >= startMin && item.startMin < endMin)) {
+    return "SLOT_BLOCKED";
+  }
+  return null;
 }
