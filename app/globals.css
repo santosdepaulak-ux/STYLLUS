@@ -176,7 +176,7 @@ h3,
 .razor-logo {
   position: absolute;
   bottom: 10%;
-  width: min(72vw, 280px);
+  width: min(64vw, 240px);
   height: auto;
   padding: 10px 12px;
   border-radius: 18px;
