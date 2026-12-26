@@ -17,7 +17,7 @@ type SettingsState = {
 
 const MODES: { id: SystemMode; title: string; text: string }[] = [
   { id: "COMPLEX", title: "Completo", text: "Mantém o sistema como está hoje, com serviços, catálogo, perfil e pedidos." },
-  { id: "SIMPLE", title: "Simplificado", text: "O cliente só vê a agenda para marcar o horário." },
+  { id: "SIMPLE", title: "Simplificado", text: "O cliente fica só com a agenda. A escolha do serviço e a aprovação continuam. Catálogo e perfil ficam ocultos." },
   { id: "CUSTOM", title: "Personalizado", text: "Você escolhe o que fica ligado e o que fica desligado." },
 ];
 

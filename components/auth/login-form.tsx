@@ -32,7 +32,7 @@ export function LoginForm() {
     setEntering(true);
     const delay = prefersReducedMotion() ? 0 : ENTRANCE_MS;
     window.setTimeout(() => {
-      router.push(result.data.role === "ADMIN" ? "/admin/agenda" : "/perfil");
+      router.push(result.data.role === "ADMIN" ? "/admin/agenda" : "/");
       router.refresh();
     }, delay);
   }

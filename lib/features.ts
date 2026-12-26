@@ -38,10 +38,10 @@ export function resolveFeatures(row: {
   if (mode === "SIMPLE") {
     return {
       mode,
-      services: false,
+      services: true,
       catalog: false,
-      profile: true,
-      requests: false,
+      profile: false,
+      requests: true,
       shop: row.featureShop,
     };
   }

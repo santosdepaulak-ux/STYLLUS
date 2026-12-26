@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { formatMinutes, formatShortDate, toISODate } from "@/lib/datetime";
+import { getFeatures } from "@/lib/features";
 
 type AppointmentNotice = {
   userId: string;
@@ -33,6 +34,7 @@ export async function notifyClientOfDecision(
 ) {
   const accepted = decision === "accepted";
   const motive = reason?.trim() ? ` Motivo: ${reason.trim()}` : "";
+  const features = await getFeatures();
   await prisma.notification.create({
     data: {
       userId: appointment.userId,
@@ -42,7 +44,7 @@ export async function notifyClientOfDecision(
         : wasPending
           ? `Seu pedido para ${when(appointment)} foi recusado.${motive}`
           : `Seu horário de ${when(appointment)} foi cancelado.${motive}`,
-      href: "/perfil",
+      href: features.profile ? "/perfil" : "/agendar",
     },
   });
 }

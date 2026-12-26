@@ -33,7 +33,7 @@ export function RegisterForm() {
     setEntering(true);
     const delay = prefersReducedMotion() ? 0 : ENTRANCE_MS;
     window.setTimeout(() => {
-      router.push("/perfil");
+      router.push("/");
       router.refresh();
     }, delay);
   }

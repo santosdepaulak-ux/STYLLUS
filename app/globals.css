@@ -12,6 +12,7 @@
   --color-red: #dc2626;
   --color-danger: #b91c1c;
   --color-success: #15803d;
+  --color-warning: #ca8a04;
   --font-sans: var(--font-inter);
   --font-display: var(--font-bebas);
 }

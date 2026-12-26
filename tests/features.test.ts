@@ -22,11 +22,12 @@ describe("system modes", () => {
     });
   });
 
-  it("limits simple mode to the agenda", () => {
+  it("limits simple mode to the agenda and keeps service choice and approval", () => {
     expect(resolveFeatures({ ...base, systemMode: "SIMPLE", featureShop: false })).toMatchObject({
-      services: false,
+      services: true,
       catalog: false,
-      requests: false,
+      profile: false,
+      requests: true,
       shop: false,
     });
   });

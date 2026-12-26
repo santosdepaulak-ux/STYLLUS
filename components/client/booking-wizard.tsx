@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +51,7 @@ export function BookingWizard({
   requireApproval,
   homeHref,
 }: WizardProps) {
+  const router = useRouter();
   const today = todayISO();
   const [step, setStep] = useState(0);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -132,6 +134,7 @@ export function BookingWizard({
       return;
     }
     setSuccess(result.data);
+    router.refresh();
   }
 
   const calendarCells = useMemo(() => {
@@ -193,9 +196,26 @@ export function BookingWizard({
               Avisar no WhatsApp
             </a>
           </Button>
-          <Button asChild variant="ghost">
-            <Link href={homeHref}>Voltar ao início</Link>
-          </Button>
+          {homeHref === "/agendar" ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setSuccess(null);
+                setStep(0);
+                setSelectedDate(null);
+                setStartMin(null);
+                setServiceId(null);
+                router.refresh();
+              }}
+            >
+              Voltar à agenda
+            </Button>
+          ) : (
+            <Button asChild variant="ghost">
+              <Link href={homeHref}>Voltar ao início</Link>
+            </Button>
+          )}
         </div>
       </section>
     );
