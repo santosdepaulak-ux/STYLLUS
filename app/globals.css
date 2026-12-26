@@ -97,9 +97,144 @@ h3,
 
 .auth-screen {
   background:
-    radial-gradient(circle at 16% 14%, rgba(29, 78, 216, 0.12), transparent 30%),
-    radial-gradient(circle at 88% 86%, rgba(220, 38, 38, 0.1), transparent 28%),
-    #ffffff;
+    radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.28), transparent 34%),
+    radial-gradient(circle at 92% 88%, rgba(220, 38, 38, 0.22), transparent 32%),
+    linear-gradient(160deg, #f8fbff 0%, #ffffff 46%, #fff7f7 100%);
+}
+
+.auth-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.auth-orb-blue {
+  width: 280px;
+  height: 280px;
+  left: -80px;
+  top: -40px;
+  background: rgba(29, 78, 216, 0.38);
+  animation: auth-drift 9s ease-in-out infinite;
+}
+
+.auth-orb-red {
+  width: 240px;
+  height: 240px;
+  right: -70px;
+  bottom: -30px;
+  background: rgba(220, 38, 38, 0.3);
+  animation: auth-drift 11s ease-in-out infinite reverse;
+}
+
+.auth-orb-shine {
+  width: 180px;
+  height: 180px;
+  left: 42%;
+  top: 18%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: auth-pulse 6s ease-in-out infinite;
+}
+
+.auth-pole {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: repeating-linear-gradient(
+    180deg,
+    #1d4ed8 0 18px,
+    #ffffff 18px 24px,
+    #dc2626 24px 42px,
+    #0a0a0a 42px 48px
+  );
+  background-size: 100% 96px;
+  animation: auth-pole 2.8s linear infinite;
+}
+
+.auth-card {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 22px 20px 24px;
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(29, 78, 216, 0.06);
+  backdrop-filter: blur(16px);
+}
+
+.auth-submit {
+  background: linear-gradient(90deg, #0a0a0a, #1d4ed8 58%, #dc2626);
+  background-size: 160% 100%;
+  color: white;
+  animation: auth-button 5s ease infinite;
+}
+
+.auth-submit:hover {
+  filter: brightness(1.06);
+}
+
+.razor-logo {
+  position: absolute;
+  bottom: 10%;
+  width: min(72vw, 280px);
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.28);
+  animation: razor-logo-in 420ms ease both;
+}
+
+@keyframes razor-logo-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, 18px, 0) scale(1.08);
+  }
+}
+
+@keyframes auth-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes auth-pole {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 96px;
+  }
+}
+
+@keyframes auth-button {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .razor-reveal {
@@ -257,6 +392,9 @@ h3,
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-check,
+  .auth-orb,
+  .auth-pole,
+  .auth-submit,
   .razor-reveal,
   .razor-reveal * {
     animation: none !important;

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
 import { PhoneField } from "@/components/auth/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,10 +41,9 @@ export function RegisterForm() {
   return (
     <>
     {entering && <RazorReveal />}
-    <form onSubmit={onSubmit} className="rounded-xl border border-line bg-surface/90 p-6 shadow-lg">
-      <Logo />
-      <h1 className="mt-6 text-4xl text-ink">Criar conta</h1>
-      <p className="mt-1 text-sm text-muted">Nome, telefone e um PIN de 4 dígitos. Sem SMS.</p>
+    <form onSubmit={onSubmit}>
+      <h1 className="text-center text-4xl text-ink">Criar conta</h1>
+      <p className="mt-1 text-center text-sm text-muted">Nome, telefone e um PIN de 4 dígitos. Sem SMS.</p>
       <div className="mt-6 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="name">Nome</Label>
@@ -73,7 +71,7 @@ export function RegisterForm() {
           />
         </div>
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button type="submit" className="auth-submit w-full" disabled={loading}>
           {loading ? "Criando..." : "Cadastrar e entrar"}
         </Button>
       </div>

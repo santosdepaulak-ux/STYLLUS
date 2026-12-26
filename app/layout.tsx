@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/icons/icon-192.png",
+    icon: "/brand/logo.png",
     apple: "/icons/icon-192.png",
   },
 };
