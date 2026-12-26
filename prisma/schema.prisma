@@ -112,6 +112,14 @@ model Setting {
   featureProfile   Boolean @default(true)
   featureRequests  Boolean @default(true)
   featureShop      Boolean @default(false)
+  pixKey           String  @default("")
+}
+
+model MediaFile {
+  id        String   @id @default(cuid())
+  mimeType  String
+  bytes     Bytes
+  createdAt DateTime @default(now())
 }
 
 model Product {

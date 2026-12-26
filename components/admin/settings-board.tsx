@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { saveSystemSettingsAction } from "@/server/actions/settings";
 import type { SystemMode } from "@/lib/features";
 
@@ -13,6 +15,7 @@ type SettingsState = {
   featureProfile: boolean;
   featureRequests: boolean;
   featureShop: boolean;
+  pixKey: string;
 };
 
 const MODES: { id: SystemMode; title: string; text: string }[] = [
@@ -21,7 +24,7 @@ const MODES: { id: SystemMode; title: string; text: string }[] = [
   { id: "CUSTOM", title: "Personalizado", text: "Você escolhe o que fica ligado e o que fica desligado." },
 ];
 
-const CUSTOM_OPTIONS: { key: keyof Omit<SettingsState, "systemMode" | "featureShop">; label: string }[] = [
+const CUSTOM_OPTIONS: { key: keyof Omit<SettingsState, "systemMode" | "featureShop" | "pixKey">; label: string }[] = [
   { key: "featureServices", label: "Escolha de serviço no agendamento" },
   { key: "featureCatalog", label: "Catálogo de cortes" },
   { key: "featureProfile", label: "Perfil do cliente" },
@@ -86,6 +89,17 @@ export function SettingsBoard({ initial }: { initial: SettingsState }) {
           Mostrar a aba Loja para os clientes
         </label>
         <p className="text-sm text-muted">Com a loja ligada, o menu ganha a aba Loja e você cadastra os produtos.</p>
+        <div className="space-y-2">
+          <Label htmlFor="pix-key">Chave Pix</Label>
+          <Input
+            id="pix-key"
+            value={state.pixKey}
+            onChange={(event) => setState((current) => ({ ...current, pixKey: event.target.value }))}
+            placeholder="CPF, telefone, e-mail ou chave aleatória"
+            maxLength={140}
+          />
+          <p className="text-sm text-muted">Essa chave aparece para o cliente quando ele escolhe pagar com Pix.</p>
+        </div>
       </section>
 
       {message && <p className="text-sm text-blue" role="status">{message}</p>}

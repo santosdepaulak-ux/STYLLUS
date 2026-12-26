@@ -32,9 +32,9 @@ export default auth((request) => {
     return NextResponse.redirect(url);
   }
 
-  if (session?.user?.role === "ADMIN" && (pathname === "/agendar" || pathname === "/cortes" || pathname === "/loja")) {
+  if (session?.user?.role === "ADMIN" && (pathname === "/agendar" || pathname === "/cortes" || pathname === "/loja" || pathname.startsWith("/loja/"))) {
     const url = request.nextUrl.clone();
-    url.pathname = pathname === "/cortes" ? "/admin/cortes" : pathname === "/loja" ? "/admin/loja" : "/admin/pedidos";
+    url.pathname = pathname === "/cortes" ? "/admin/cortes" : pathname === "/loja" || pathname.startsWith("/loja/") ? "/admin/loja" : "/admin/pedidos";
     url.search = "";
     return NextResponse.redirect(url);
   }

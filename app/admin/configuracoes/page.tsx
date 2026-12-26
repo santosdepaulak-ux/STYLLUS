@@ -22,6 +22,7 @@ export default async function AdminSettingsPage() {
         featureProfile: settings?.featureProfile ?? true,
         featureRequests: settings?.featureRequests ?? true,
         featureShop: settings?.featureShop ?? false,
+        pixKey: settings?.pixKey ?? "",
       }}
     />
   );

@@ -13,6 +13,7 @@ const settingsSchema = z.object({
   featureProfile: z.boolean(),
   featureRequests: z.boolean(),
   featureShop: z.boolean(),
+  pixKey: z.string().trim().max(140, "A chave Pix deve ter no máximo 140 caracteres."),
 });
 
 export async function saveSystemSettingsAction(input: unknown): Promise<ActionResult> {
