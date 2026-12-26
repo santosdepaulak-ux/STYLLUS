@@ -49,7 +49,7 @@ export function LoginForm() {
           <Input
             id="phone"
             autoComplete="username"
-            placeholder="(44) 99999-9999 ou admin"
+            placeholder="(44) 99999-9999"
             value={phone}
             onChange={(event) => {
               const next = event.target.value;
