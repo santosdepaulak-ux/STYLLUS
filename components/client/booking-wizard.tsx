@@ -16,6 +16,7 @@ import {
   fetchMonthAvailability,
 } from "@/server/actions/appointments";
 import type { DayAvailability } from "@/lib/availability";
+import { SLOT_BORDER, SLOT_LABEL } from "@/lib/slot-state";
 
 type ServiceOption = {
   id: string;
@@ -114,7 +115,9 @@ export function BookingWizard({
         ...day,
         available: Math.max(0, day.available - 1),
         slots: day.slots.map((item) =>
-          item.startMin === startMin ? { ...item, available: false, reason: "ocupado" } : item,
+          item.startMin === startMin
+            ? { ...item, available: false, reason: "ocupado", state: requireApproval ? "aguardando" : "aceito" }
+            : item,
         ),
       });
     }
@@ -318,7 +321,7 @@ export function BookingWizard({
                   aria-disabled={disabled}
                   aria-label={`${cell.day.date}, ${label}`}
                   onClick={() => void chooseDate(cell.day!.date)}
-                  className="flex min-h-14 flex-col items-center justify-center rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:border-blue disabled:opacity-40 disabled:hover:translate-y-0"
+                  className={`flex min-h-14 flex-col items-center justify-center rounded-xl border bg-surface text-sm transition duration-200 ease-out hover:-translate-y-0.5 disabled:hover:translate-y-0 ${cell.day.closedLabel === "Folga" ? `${SLOT_BORDER.folga} disabled:opacity-70` : "border-line hover:border-blue disabled:opacity-40"}`}
                 >
                   <span>{Number(cell.day.date.slice(8))}</span>
                   <span className="text-[10px] text-muted">{cell.day.closed ? (cell.day.closedLabel ?? "Fechado") : cell.day.past ? "" : cell.day.available === 0 ? "Sem vagas" : `${cell.day.available} vagas`}</span>
@@ -335,18 +338,24 @@ export function BookingWizard({
             13 horários · {day.slots.filter((slot) => slot.available).length} disponíveis
           </p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {day.slots.map((slot) => (
-              <button
-                key={slot.startMin}
-                type="button"
-                disabled={!slot.available}
-                aria-disabled={!slot.available}
-                onClick={() => chooseSlot(slot.startMin)}
-                className="min-h-12 rounded-xl border border-line bg-surface text-sm transition duration-200 ease-out hover:border-blue disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through"
-              >
-                {formatMinutes(slot.startMin)}
-              </button>
-            ))}
+            {day.slots.map((slot) => {
+              const label = SLOT_LABEL[slot.state];
+              const faded = slot.state === "passado";
+              return (
+                <button
+                  key={slot.startMin}
+                  type="button"
+                  disabled={!slot.available}
+                  aria-disabled={!slot.available}
+                  aria-label={label ? `${formatMinutes(slot.startMin)}, ${label}` : formatMinutes(slot.startMin)}
+                  onClick={() => chooseSlot(slot.startMin)}
+                  className={`flex min-h-12 flex-col items-center justify-center rounded-xl border bg-surface text-sm transition duration-200 ease-out disabled:cursor-not-allowed ${SLOT_BORDER[slot.state]} ${slot.available ? "hover:border-blue" : ""} ${faded ? "opacity-40 line-through" : ""}`}
+                >
+                  <span>{formatMinutes(slot.startMin)}</span>
+                  {label && <span className="text-[10px] text-muted">{label}</span>}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

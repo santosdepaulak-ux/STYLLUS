@@ -8,13 +8,14 @@ export async function getAdminDay(isoDate: string) {
   const slots = generateDaySlots(settings.openMin, settings.closeMin, settings.slotMin);
   const day = dateOnly(isoDate);
 
-  const [appointments, blocked] = await Promise.all([
+  const [appointments, blocked, dayOff] = await Promise.all([
     prisma.appointment.findMany({
       where: { date: day },
       include: { user: true, service: true },
       orderBy: { startMin: "asc" },
     }),
     prisma.blockedSlot.findMany({ where: { date: day } }),
+    prisma.dayOff.findUnique({ where: { date: day } }),
   ]);
 
   const occupying = appointments.filter(
@@ -50,6 +51,7 @@ export async function getAdminDay(isoDate: string) {
 
   return {
     dateISO: isoDate,
+    dayOff: Boolean(dayOff),
     rows,
     kpis: {
       scheduled: scheduled.length,

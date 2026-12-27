@@ -26,7 +26,7 @@ export async function fetchDayAvailability(dateISO: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
     return { ok: false as const, error: "Data inválida." };
   }
-  const day = await getDayAvailability(dateISO);
+  const day = await getDayAvailability(dateISO, undefined, undefined, user.id);
   return { ok: true as const, data: day };
 }
 

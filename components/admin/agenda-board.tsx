@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { formatMinutes, formatShortDate, todayISO, addDaysISO } from "@/lib/datetime";
 import { formatBRL } from "@/lib/money";
 import { formatPhone, telHref, whatsappHref } from "@/lib/phone";
+import { adminSlotState, SLOT_BORDER, SLOT_LABEL } from "@/lib/slot-state";
 import {
   adminAcceptAppointmentAction,
   adminCreateAppointmentAction,
@@ -61,7 +62,7 @@ export function AgendaBoard({
   kpis: { scheduled: number; done: number; expectedCents: number; realizedCents: number };
   services: ServiceOption[];
   clients: ClientOption[];
-  week: { dateISO: string; rows: Row[] }[];
+  week: { dateISO: string; rows: Row[]; dayOff: boolean }[];
   dayOff: boolean;
   daysOff: string[];
 }) {
@@ -211,7 +212,10 @@ export function AgendaBoard({
             </tbody>
           </table>
           {filtered.map((row) => (
-            <div key={row.startMin} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+            <div
+              key={row.startMin}
+              className={`flex items-center justify-between gap-3 rounded-xl border bg-surface p-3 ${SLOT_BORDER[adminSlotState({ dayOff, blocked: row.blocked, status: row.appointment?.status })]}`}
+            >
               <button
                 type="button"
                 className="min-h-11 flex-1 text-left"
@@ -224,7 +228,7 @@ export function AgendaBoard({
                     {row.appointment.clientName} · {row.appointment.serviceName} · {formatBRL(row.appointment.priceCents)}
                   </span>
                 ) : (
-                  <span className="mt-1 block text-sm text-muted">{row.blocked ? "Bloqueado" : "Livre"}</span>
+                  <span className="mt-1 block text-sm text-muted">{row.blocked ? "Bloqueado" : dayOff ? "Folga" : "Livre"}</span>
                 )}
               </button>
               {row.appointment ? (
@@ -279,9 +283,12 @@ export function AgendaBoard({
                   <td className="p-2 text-blue">{formatMinutes(slot.startMin)}</td>
                   {week.map((day) => {
                     const cell = day.rows.find((item) => item.startMin === slot.startMin);
+                    const state = adminSlotState({ dayOff: day.dayOff, blocked: Boolean(cell?.blocked), status: cell?.appointment?.status });
                     return (
-                      <td key={day.dateISO} className="p-2">
-                        {cell?.appointment ? cell.appointment.clientName : cell?.blocked ? "Bloqueado" : "Livre"}
+                      <td key={day.dateISO} className="p-1">
+                        <div className={`rounded-lg border px-2 py-1 ${SLOT_BORDER[state]}`}>
+                          {cell?.appointment ? cell.appointment.clientName : SLOT_LABEL[state] || "Livre"}
+                        </div>
                       </td>
                     );
                   })}

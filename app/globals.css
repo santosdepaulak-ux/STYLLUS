@@ -17,8 +17,10 @@
   --font-display: var(--font-bebas);
 }
 
-* {
-  border-color: #d4d4d8;
+@layer base {
+  * {
+    border-color: #d4d4d8;
+  }
 }
 
 html,
