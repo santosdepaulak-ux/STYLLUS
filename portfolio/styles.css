@@ -35,7 +35,36 @@ p { margin: 0; }
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.brand img { width: 92px; height: auto; }
+
+.brand-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 92px;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  color: #0a0a0a;
+}
+.brand-wordmark span { display: block; }
+.brand-wordmark::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(135deg, #dc2626 0 8px, #fff 8px 11px, #1d4ed8 11px 19px, #fff 19px 22px);
+}
+.brand-wordmark-footer {
+  width: 96px;
+  align-items: center;
+  font-size: 20px;
+}
+
 .topnav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .topnav::-webkit-scrollbar { display: none; }
 .topnav a { text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 999px; white-space: nowrap; color: var(--muted); }
