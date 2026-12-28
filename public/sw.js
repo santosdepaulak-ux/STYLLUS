@@ -1,4 +1,4 @@
-const CACHE = "styllus-v3";
+const CACHE = "sua-marca-v1";
 const PRECACHE = ["/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "STYLLUS BARBEARIA", body: "", href: "/" };
+  let data = { title: "SUA MARCA", body: "", href: "/" };
   try {
     data = { ...data, ...event.data.json() };
   } catch {

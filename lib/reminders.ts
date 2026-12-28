@@ -46,8 +46,8 @@ export async function sendDueReminders(now: Date = new Date()) {
     const time = formatMinutes(appointment.startMin);
     const title = kind === "soon" ? "Seu horário está chegando" : "Lembrete do seu horário";
     const body = kind === "soon"
-      ? `${appointment.service.name} hoje às ${time} na STYLLUS BARBEARIA.`
-      : `${appointment.service.name} ${when} às ${time} na STYLLUS BARBEARIA.`;
+      ? `${appointment.service.name} hoje às ${time} na SUA MARCA.`
+      : `${appointment.service.name} ${when} às ${time} na SUA MARCA.`;
 
     const claimed = await prisma.appointment.updateMany({
       where: {

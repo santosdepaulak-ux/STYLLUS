@@ -24,10 +24,10 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 function message(filter: Filter, row: ClientReportRow) {
   const first = row.name.split(" ")[0];
-  if (filter === "sumidos") return `Olá, ${first}! Sentimos sua falta na STYLLUS BARBEARIA. Que tal marcar um horário esta semana?`;
+  if (filter === "sumidos") return `Olá, ${first}! Sentimos sua falta na SUA MARCA. Que tal marcar um horário esta semana?`;
   if (filter === "faltosos") return `Olá, ${first}! Notamos que você não pôde vir ao último horário. Quer remarcar?`;
   if (filter === "fidelidade") return `Olá, ${first}! Seu cartão fidelidade está completo: ${row.loyalty?.reward}. Venha usar!`;
-  return `Olá, ${first}! Tudo bem? Aqui é da STYLLUS BARBEARIA.`;
+  return `Olá, ${first}! Tudo bem? Aqui é da SUA MARCA.`;
 }
 
 export function ClientsBoard({ rows }: { rows: ClientReportRow[] }) {

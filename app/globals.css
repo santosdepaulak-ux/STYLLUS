@@ -288,9 +288,10 @@ h3,
 .razor-caption {
   position: absolute;
   bottom: 18%;
-  font-family: var(--font-bebas), sans-serif;
-  font-size: 2rem;
-  letter-spacing: 0.28em;
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  letter-spacing: 0.16em;
   color: #0a0a0a;
   animation: razor-caption 1700ms ease both;
 }
@@ -399,4 +400,52 @@ h3,
   to {
     background-position: -100% 0;
   }
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 108px;
+  min-height: 68px;
+  max-width: 100%;
+  font-family: var(--font-inter), sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  color: #0a0a0a;
+}
+
+.brand-wordmark::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(135deg, #dc2626 0 8px, #fff 8px 11px, #1d4ed8 11px 19px, #fff 19px 22px);
+}
+
+.brand-wordmark-hero {
+  width: 100%;
+  max-width: 248px;
+  min-height: 156px;
+  margin-inline: auto;
+  align-items: center;
+  font-size: 52px;
+  letter-spacing: 0.06em;
+}
+
+.brand-wordmark-hero::after {
+  height: 8px;
+  margin-top: 12px;
+}
+
+.brand-wordmark-home {
+  width: 144px;
+  min-height: 90px;
+  align-items: center;
+  font-size: 30px;
 }

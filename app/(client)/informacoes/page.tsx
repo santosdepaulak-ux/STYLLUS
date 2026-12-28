@@ -109,7 +109,7 @@ async function InfoTab() {
         <div className="grid gap-2 sm:grid-cols-2">
           <a
             className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-surface px-4 text-ink hover:border-blue"
-            href={whatsappHref(shop.whatsapp, "Olá! Vim pelo app da STYLLUS BARBEARIA.")}
+            href={whatsappHref(shop.whatsapp, "Olá! Vim pelo app da SUA MARCA.")}
             target="_blank"
             rel="noreferrer"
           >

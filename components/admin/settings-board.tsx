@@ -273,7 +273,7 @@ export function SettingsBoard({
             id="instagram"
             value={state.instagramUrl}
             onChange={(event) => set("instagramUrl", event.target.value)}
-            placeholder="@styllusbarbearia ou link do perfil"
+            placeholder="@suamarca ou link do perfil"
             maxLength={200}
           />
         </div>

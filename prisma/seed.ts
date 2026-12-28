@@ -46,7 +46,7 @@ const SERVICES = [
     slug: "cabelo-barba-sobrancelha",
     name: "Cabelo + Barba + Sobrancelha",
     priceCents: 5000,
-    description: "O combo completo da STYLLUS: corte, barba e sobrancelha.",
+    description: "O combo completo: corte, barba e sobrancelha.",
     sortOrder: 4,
   },
 ];
@@ -114,9 +114,9 @@ function writeFallback(slug: string, name: string) {
   <rect x="24" y="24" width="552" height="752" rx="28" fill="#f4f4f5" stroke="#0a0a0a" stroke-width="2"/>
   <circle cx="300" cy="300" r="92" fill="none" stroke="#1d4ed8" stroke-width="3"/>
   <circle cx="300" cy="300" r="78" fill="none" stroke="#dc2626" stroke-width="1.5"/>
-  <text x="300" y="318" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#0a0a0a">SB</text>
+  <text x="300" y="318" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#0a0a0a">SM</text>
   <text x="300" y="460" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#0a0a0a">${safe}</text>
-  <text x="300" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#52525b">STYLLUS BARBEARIA</text>
+  <text x="300" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#52525b">SUA MARCA</text>
 </svg>`;
   fs.writeFileSync(path.join(dir, `${slug}.svg`), svg);
 }
@@ -134,11 +134,27 @@ async function main() {
     });
   }
 
+  const brandedServices = await prisma.service.findMany({
+    where: { description: { contains: "STYLLUS" } },
+    select: { id: true, description: true },
+  });
+  for (const service of brandedServices) {
+    await prisma.service.update({
+      where: { id: service.id },
+      data: {
+        description: service.description
+          .replaceAll(" da STYLLUS", "")
+          .replaceAll("STYLLUS BARBEARIA", "SUA MARCA")
+          .replaceAll("STYLLUS", "SUA MARCA"),
+      },
+    });
+  }
+
   const existingAdmin = await prisma.user.findUnique({ where: { phone: "5544999990001" } });
   if (!existingAdmin) {
     await prisma.user.create({
       data: {
-        name: "Administrador STYLLUS",
+        name: "Administrador",
         phone: "5544999990001",
         username: "admin",
         pinHash: await bcrypt.hash("0000", 10),
@@ -149,7 +165,7 @@ async function main() {
     await prisma.user.update({
       where: { id: existingAdmin.id },
       data: {
-        name: "Administrador STYLLUS",
+        name: "Administrador",
         username: "admin",
         role: "ADMIN",
       },

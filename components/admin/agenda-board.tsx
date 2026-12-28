@@ -318,7 +318,7 @@ export function AgendaBoard({
             </p>
             <a
               className="mt-2 inline-flex min-h-11 items-center text-sm text-blue"
-              href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na STYLLUS está confirmado.`)}
+              href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na SUA MARCA está confirmado.`)}
               target="_blank"
               rel="noreferrer"
             >

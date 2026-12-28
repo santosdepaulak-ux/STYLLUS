@@ -15,17 +15,17 @@ const bebas = Bebas_Neue({
 });
 
 export const metadata: Metadata = {
-  title: "STYLLUS BARBEARIA",
-  description: "Agende seu horário na STYLLUS BARBEARIA.",
-  applicationName: "STYLLUS BARBEARIA",
+  title: "SUA MARCA",
+  description: "Agende seu horário na SUA MARCA.",
+  applicationName: "SUA MARCA",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "STYLLUS",
+    title: "SUA MARCA",
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/brand/logo.png",
+    icon: "/icons/icon-192.png",
     apple: "/icons/icon-192.png",
   },
 };

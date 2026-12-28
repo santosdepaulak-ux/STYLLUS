@@ -55,7 +55,7 @@ export function RazorReveal() {
           </g>
         </svg>
       </div>
-      <p className="razor-caption">STYLLUS</p>
+      <p className="razor-caption">SUA MARCA</p>
     </div>,
     document.body,
   );

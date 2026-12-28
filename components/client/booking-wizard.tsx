@@ -166,7 +166,7 @@ export function BookingWizard({
       serviceName: selectedService.name,
       clientName,
     });
-    const message = `Olá! Enviei um pedido de horário na STYLLUS BARBEARIA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}. Aguardo a confirmação.`;
+    const message = `Olá! Enviei um pedido de horário na SUA MARCA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}. Aguardo a confirmação.`;
 
     return (
       <section className="animate-rise space-y-5">
@@ -197,7 +197,7 @@ export function BookingWizard({
               const url = URL.createObjectURL(blob);
               const anchor = document.createElement("a");
               anchor.href = url;
-              anchor.download = "styllus-agendamento.ics";
+              anchor.download = "agendamento.ics";
               anchor.click();
               URL.revokeObjectURL(url);
             }}

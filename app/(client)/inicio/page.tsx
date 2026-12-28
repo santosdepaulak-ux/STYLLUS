@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Info } from "lucide-react";
@@ -28,17 +27,17 @@ export default async function HomeTabPage() {
         aria-hidden
       />
       <div className="relative mx-auto flex max-w-md flex-col items-center gap-6 animate-rise">
-        <div className="rounded-3xl border border-line bg-white/90 p-4 shadow-[0_10px_30px_-18px_rgba(0,0,0,.45)] backdrop-blur">
-          <Image src="/brand/logo.png" alt="STYLLUS BARBEARIA" width={1600} height={1007} priority className="h-auto w-36" />
+        <div className="rounded-3xl border border-line bg-white/90 px-6 py-5 shadow-[0_10px_30px_-18px_rgba(0,0,0,.45)] backdrop-blur">
+          <span role="img" aria-label="SUA MARCA" className="brand-wordmark brand-wordmark-home"><span>SUA</span><span>MARCA</span></span>
         </div>
         <div className="text-center">
-          <h1 className="text-4xl">Styllus Barbearia</h1>
+          <h1 className="text-4xl">SUA MARCA</h1>
           {firstName && <p className="text-sm text-muted">Olá, {firstName}! Que bom te ver por aqui.</p>}
           <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-red)_0_8px,#fff_8px_12px,var(--color-blue)_12px_20px,#fff_20px_24px)]" aria-hidden />
         </div>
 
         <nav className="grid w-full gap-3" aria-label="Atalhos da barbearia">
-          <a className={BUTTON} href={whatsappHref(shop.whatsapp, "Olá! Vim pelo app da STYLLUS BARBEARIA.")} target="_blank" rel="noreferrer">
+          <a className={BUTTON} href={whatsappHref(shop.whatsapp, "Olá! Vim pelo app da SUA MARCA.")} target="_blank" rel="noreferrer">
             <WhatsappIcon />
             <span className="flex-1 text-center text-base font-medium">WhatsApp</span>
             <span className="size-6" aria-hidden />

@@ -89,7 +89,7 @@ export function installGuide(userAgent: string, platform: string, maxTouchPoints
     title: "Adicionar à tela inicial",
     steps: [
       "Abra o menu do navegador.",
-      "Escolha Instalar STYLLUS ou Adicionar à tela inicial.",
+      "Escolha Instalar SUA MARCA ou Adicionar à tela inicial.",
     ],
   };
 }
