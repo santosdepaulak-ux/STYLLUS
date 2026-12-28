@@ -96,6 +96,7 @@ export default async function BookPage({
           description: service.description,
           priceCents: service.priceCents,
           durationMin: service.durationMin,
+          icon: service.icon,
         }))}
       />
     </div>

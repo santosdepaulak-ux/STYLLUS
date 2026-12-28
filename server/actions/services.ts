@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { parseBRLToCents } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
+import { SERVICE_ICONS } from "@/lib/service-icons";
 import { requireAdmin } from "@/lib/session";
 import type { ActionResult } from "@/lib/utils";
 
@@ -14,6 +15,7 @@ const serviceSchema = z.object({
   price: z.string().trim().min(1, "Informe o valor."),
   durationMin: z.coerce.number().int("Informe a duração em minutos.").min(15, "A duração mínima é 15 minutos.").max(240, "A duração máxima é 240 minutos."),
   active: z.boolean().optional(),
+  icon: z.enum(["", ...SERVICE_ICONS.map((icon) => icon.id)] as [string, ...string[]]).optional(),
 });
 
 function slugify(value: string): string {
@@ -41,6 +43,7 @@ function revalidateServices() {
   revalidatePath("/admin/servicos");
   revalidatePath("/admin/agenda");
   revalidatePath("/agendar");
+  revalidatePath("/informacoes");
 }
 
 export async function saveServiceAction(input: unknown): Promise<ActionResult> {
@@ -66,6 +69,7 @@ export async function saveServiceAction(input: unknown): Promise<ActionResult> {
         priceCents,
         durationMin: parsed.data.durationMin,
         active: parsed.data.active ?? current.active,
+        icon: parsed.data.icon ?? current.icon,
       },
     });
   } else {
@@ -77,6 +81,7 @@ export async function saveServiceAction(input: unknown): Promise<ActionResult> {
         description: parsed.data.description,
         priceCents,
         durationMin: parsed.data.durationMin,
+        icon: parsed.data.icon ?? "",
         active: true,
         sortOrder: (last._max.sortOrder ?? 0) + 1,
       },

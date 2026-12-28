@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ServiceIcon } from "@/components/ui/service-icon";
 import { formatBRL, formatDuration } from "@/lib/money";
+import { guessServiceIcon, SERVICE_ICONS } from "@/lib/service-icons";
 import { saveServiceAction, toggleServiceAction } from "@/server/actions/services";
 
 export type AdminService = {
@@ -17,6 +19,7 @@ export type AdminService = {
   priceCents: number;
   durationMin: number;
   active: boolean;
+  icon: string;
 };
 
 function priceInput(cents: number) {
@@ -44,7 +47,8 @@ export function ServicesBoard({ services }: { services: AdminService[] }) {
         {services.map((service) => (
           <li key={service.id} className="rounded-xl border border-line bg-surface p-4">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <ServiceIcon icon={service.icon} name={service.name} />
+              <div className="min-w-0 flex-1">
                 <p className="text-lg text-ink">{service.name}</p>
                 <p className="text-sm text-muted">{service.description}</p>
                 <p className="mt-1 text-sm text-muted">{formatDuration(service.durationMin)}</p>
@@ -99,6 +103,7 @@ function ServiceModal({
   const [description, setDescription] = useState(service?.description ?? "");
   const [price, setPrice] = useState(service ? priceInput(service.priceCents) : "");
   const [durationMin, setDurationMin] = useState(String(service?.durationMin ?? 60));
+  const [icon, setIcon] = useState(service?.icon ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -117,6 +122,7 @@ function ServiceModal({
             price,
             durationMin,
             active: service?.active,
+            icon,
           });
           setSaving(false);
           if (!result.ok) {
@@ -131,6 +137,28 @@ function ServiceModal({
           <Label htmlFor="service-name">Nome</Label>
           <Input id="service-name" value={name} onChange={(event) => setName(event.target.value)} required />
         </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm text-muted">Ícone</legend>
+          <div className="grid grid-cols-5 gap-2">
+            {[{ id: "", label: "Automático" }, ...SERVICE_ICONS].map((option) => {
+              const selected = icon === option.id;
+              return (
+                <button
+                  key={option.id || "auto"}
+                  type="button"
+                  aria-pressed={selected}
+                  title={option.label}
+                  onClick={() => setIcon(option.id)}
+                  className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 text-[10px] leading-tight text-muted ${selected ? "border-blue bg-blue/10 text-blue" : "border-line"}`}
+                >
+                  <ServiceIcon icon={option.id || guessServiceIcon(name)} name={name} className="size-11" />
+                  <span className="line-clamp-2 text-center">{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted">No automático, o ícone segue o nome do serviço.</p>
+        </fieldset>
         <div className="space-y-2">
           <Label htmlFor="service-description">Descrição</Label>
           <Textarea id="service-description" value={description} onChange={(event) => setDescription(event.target.value)} required />

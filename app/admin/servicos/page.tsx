@@ -23,6 +23,7 @@ export default async function AdminServicesPage() {
         priceCents: service.priceCents,
         durationMin: service.durationMin,
         active: service.active,
+        icon: service.icon,
       }))}
     />
   );

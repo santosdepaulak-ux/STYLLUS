@@ -17,6 +17,7 @@ import {
 } from "@/server/actions/appointments";
 import type { DayAvailability } from "@/lib/availability";
 import { SLOT_BORDER, SLOT_LABEL } from "@/lib/slot-state";
+import { ServiceIcon } from "@/components/ui/service-icon";
 
 type ServiceOption = {
   id: string;
@@ -24,6 +25,7 @@ type ServiceOption = {
   description: string;
   priceCents: number;
   durationMin: number;
+  icon: string;
 };
 
 type WizardProps = {
@@ -388,7 +390,8 @@ export function BookingWizard({
                   className={`rounded-xl border bg-surface p-4 text-left transition duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 ${selected ? "border-blue" : "border-line"}`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div>
+                    <ServiceIcon icon={service.icon} name={service.name} />
+                    <div className="min-w-0 flex-1">
                       <p className="text-lg text-ink">{service.name}</p>
                       <p className="text-sm text-muted">{service.description}</p>
                       <p className="mt-1 text-xs text-muted">Duração: {formatDuration(service.durationMin)}</p>
