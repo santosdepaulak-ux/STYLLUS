@@ -26,6 +26,25 @@ const child = spawn(
   { stdio: "inherit", env: process.env },
 );
 
+const REMINDER_INTERVAL_MS = 5 * 60 * 1000;
+const cronSecret = process.env.CRON_SECRET || process.env.AUTH_SECRET;
+
+async function runReminders() {
+  try {
+    await fetch(`http://127.0.0.1:${port}/api/cron/reminders`, {
+      method: "POST",
+      headers: { "x-cron-secret": cronSecret },
+    });
+  } catch (error) {
+    console.error("Falha ao enviar lembretes:", error instanceof Error ? error.message : error);
+  }
+}
+
+setTimeout(() => {
+  void runReminders();
+  setInterval(() => void runReminders(), REMINDER_INTERVAL_MS).unref();
+}, 60 * 1000).unref();
+
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
     if (!child.killed) child.kill(signal);

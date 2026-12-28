@@ -1,13 +1,23 @@
 import { redirect } from "next/navigation";
+import { LoyaltyCard } from "@/components/client/loyalty-card";
+import { PlanStatus } from "@/components/client/plan-status";
 import { ProfilePanel } from "@/components/client/profile-panel";
+import { ReminderOptIn } from "@/components/client/reminder-opt-in";
+import { getLoyaltyForUser } from "@/lib/loyalty";
+import { getClientPlan } from "@/lib/plans";
+import { vapidPublicKey } from "@/lib/push";
 import { calculateProfileStats } from "@/lib/stats";
 import { todayISO, toISODate } from "@/lib/datetime";
+import { getFeatures } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
 export default async function ProfilePage() {
   const user = await requireUser();
   if (!user) redirect("/entrar");
+
+  const features = await getFeatures();
+  if (user.role !== "ADMIN" && !features.profile) redirect("/agendar");
 
   if (user.role === "ADMIN") {
     return (
@@ -30,12 +40,18 @@ export default async function ProfilePage() {
     orderBy: [{ date: "asc" }, { startMin: "asc" }],
   });
 
+  const [plan, loyalty] = await Promise.all([
+    features.plans ? getClientPlan(user.id) : Promise.resolve(null),
+    features.loyalty ? getLoyaltyForUser(user.id) : Promise.resolve(null),
+  ]);
+
   const today = todayISO();
   const stats = calculateProfileStats(
     appointments.map((item) => ({
       status: item.status,
       dateISO: toISODate(item.date),
       priceCents: item.priceCents,
+      fromPlan: Boolean(item.subscriptionId),
     })),
     today,
   );
@@ -48,6 +64,7 @@ export default async function ProfilePage() {
       startMin: item.startMin,
       serviceName: item.service.name,
       priceCents: item.priceCents,
+      fromPlan: Boolean(item.subscriptionId),
       status: item.status === "PENDING" ? "PENDING" as const : "SCHEDULED" as const,
     }));
 
@@ -69,10 +86,19 @@ export default async function ProfilePage() {
         startMin: item.startMin,
         serviceName: item.service.name,
         priceCents: item.priceCents,
+      fromPlan: Boolean(item.subscriptionId),
         status: item.status,
+        cancelReason: item.cancelReason,
       }))}
       historyTotal={historyAll.length}
       pending={upcoming[0]?.status === "PENDING"}
+      extras={
+        <>
+          {features.plans && <PlanStatus plan={plan} />}
+          {loyalty && <LoyaltyCard progress={loyalty} />}
+          <ReminderOptIn publicKey={vapidPublicKey()} />
+        </>
+      }
     />
   );
 }

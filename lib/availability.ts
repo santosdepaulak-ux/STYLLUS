@@ -2,11 +2,13 @@ import { prisma } from "@/lib/prisma";
 import { dateOnly, isPastDate, isSlotStarted, toISODate, todayISO, weekdayOfISO } from "@/lib/datetime";
 import { getSettings, type ShopSettings } from "@/lib/settings";
 import { generateDaySlots, isClosedWeekday, OCCUPYING_STATUSES } from "@/lib/slots";
+import { clientSlotState, type SlotState } from "@/lib/slot-state";
 
 export type DaySlot = {
   startMin: number;
   available: boolean;
   reason: "livre" | "ocupado" | "passado" | "bloqueado";
+  state: SlotState;
 };
 
 export type DayAvailability = {
@@ -23,6 +25,7 @@ export async function getDayAvailability(
   isoDate: string,
   now: Date = new Date(),
   settings?: ShopSettings,
+  viewerId?: string,
 ): Promise<DayAvailability> {
   const shop = settings ?? (await getSettings());
   const slots = generateDaySlots(shop.openMin, shop.closeMin, shop.slotMin);
@@ -45,6 +48,7 @@ export async function getDayAvailability(
         startMin,
         available: false,
         reason: past ? "passado" : "ocupado",
+        state: dayOff ? "folga" : "passado",
       })),
     };
   }
@@ -54,7 +58,7 @@ export async function getDayAvailability(
         date: day,
         status: { in: [...OCCUPYING_STATUSES] },
       },
-      select: { startMin: true },
+      select: { startMin: true, endMin: true, status: true, userId: true },
     }),
     prisma.blockedSlot.findMany({
       where: { date: day },
@@ -62,20 +66,20 @@ export async function getDayAvailability(
     }),
   ]);
 
-  const occupied = new Set(appointments.map((item) => item.startMin));
   const blockedSet = new Set(blocked.map((item) => item.startMin));
 
-  const detailed = slots.map((startMin) => {
-    if (isSlotStarted(isoDate, startMin, now)) {
-      return { startMin, available: false, reason: "passado" as const };
-    }
-    if (blockedSet.has(startMin)) {
-      return { startMin, available: false, reason: "bloqueado" as const };
-    }
-    if (occupied.has(startMin)) {
-      return { startMin, available: false, reason: "ocupado" as const };
-    }
-    return { startMin, available: true, reason: "livre" as const };
+  const detailed: DaySlot[] = slots.map((startMin) => {
+    const state = clientSlotState({
+      startMin,
+      started: isSlotStarted(isoDate, startMin, now),
+      blocked: blockedSet.has(startMin),
+      appointments,
+      viewerId,
+    });
+    if (state === "livre") return { startMin, available: true, reason: "livre", state };
+    if (state === "bloqueado") return { startMin, available: false, reason: "bloqueado", state };
+    if (state === "passado") return { startMin, available: false, reason: "passado", state };
+    return { startMin, available: false, reason: "ocupado", state };
   });
 
   return {

@@ -4,15 +4,19 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { acceptBooking, cancelBooking, createBooking, rescheduleBooking } from "@/lib/booking";
 import { getDayAvailability, getRangeAvailability, nextOpenDates } from "@/lib/availability";
-import { monthBounds } from "@/lib/datetime";
+import { canMarkAttendance } from "@/lib/attendance";
+import { monthBounds, toISODate } from "@/lib/datetime";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/session";
+import { getFeatures } from "@/lib/features";
+import { getLoyaltyForUser } from "@/lib/loyalty";
+import { findCoveringSubscription } from "@/lib/plans";
 import type { ActionResult } from "@/lib/utils";
 import { normalizePhone } from "@/lib/phone";
 import bcrypt from "bcryptjs";
 
 const bookSchema = z.object({
-  serviceId: z.string().min(1),
+  serviceId: z.string().min(1).optional(),
   dateISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   startMin: z.number().int(),
   note: z.string().max(240).optional(),
@@ -25,7 +29,7 @@ export async function fetchDayAvailability(dateISO: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) {
     return { ok: false as const, error: "Data inválida." };
   }
-  const day = await getDayAvailability(dateISO);
+  const day = await getDayAvailability(dateISO, undefined, undefined, user.id);
   return { ok: true as const, data: day };
 }
 
@@ -60,6 +64,18 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
   }
 
+  const features = await getFeatures();
+  let serviceId = parsed.data.serviceId;
+  if (!features.services || !serviceId) {
+    const fallback = await prisma.service.findFirst({
+      where: { active: true },
+      orderBy: { sortOrder: "asc" },
+    });
+    if (!fallback) return { ok: false, error: "Nenhum serviço disponível para marcar o horário." };
+    if (!features.services) serviceId = fallback.id;
+  }
+  if (!serviceId) return { ok: false, error: "Escolha um serviço." };
+
   if (parsed.data.rescheduleId) {
     const moved = await rescheduleBooking({
       appointmentId: parsed.data.rescheduleId,
@@ -67,7 +83,7 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
       actorRole: user.role,
       dateISO: parsed.data.dateISO,
       startMin: parsed.data.startMin,
-      serviceId: parsed.data.serviceId,
+      serviceId,
     });
     if (!moved.ok) return moved;
     revalidatePath("/perfil");
@@ -77,13 +93,14 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
     return { ok: true, data: { id: moved.appointment.id } };
   }
 
+  const covering = await findCoveringSubscription(user.id, serviceId);
   const created = await createBooking({
     userId: user.id,
-    serviceId: parsed.data.serviceId,
+    serviceId,
     dateISO: parsed.data.dateISO,
     startMin: parsed.data.startMin,
     note: parsed.data.note,
-  });
+  }, undefined, { confirmed: !features.requests, subscriptionId: covering?.id ?? null });
   if (!created.ok) return created;
 
   revalidatePath("/perfil");
@@ -109,16 +126,21 @@ export async function adminAcceptAppointmentAction(appointmentId: string): Promi
   return { ok: true, data: undefined };
 }
 
-export async function cancelAppointmentAction(appointmentId: string): Promise<ActionResult> {
+const cancelReasonSchema = z.string().trim().max(240);
+
+export async function cancelAppointmentAction(appointmentId: string, reason?: string): Promise<ActionResult> {
   const user = await requireUser();
   if (!user) return { ok: false, error: "Faça login para continuar." };
   const parsed = z.string().min(1).safeParse(appointmentId);
   if (!parsed.success) return { ok: false, error: "Agendamento inválido." };
+  const parsedReason = reason === undefined ? undefined : cancelReasonSchema.safeParse(reason);
+  if (parsedReason && !parsedReason.success) return { ok: false, error: "O motivo pode ter no máximo 240 caracteres." };
 
   const result = await cancelBooking({
     appointmentId: parsed.data,
     actorId: user.id,
     actorRole: user.role,
+    reason: parsedReason?.data,
   });
   if (!result.ok) return result;
   revalidatePath("/perfil");
@@ -170,13 +192,14 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
     }
   }
 
+  const covering = await findCoveringSubscription(userId, parsed.data.serviceId);
   const created = await createBooking({
     userId,
     serviceId: parsed.data.serviceId,
     dateISO: parsed.data.dateISO,
     startMin: parsed.data.startMin,
     note: parsed.data.note,
-  }, undefined, { confirmed: true });
+  }, undefined, { confirmed: true, subscriptionId: covering?.id ?? null });
   if (!created.ok) return created;
   revalidatePath("/admin/agenda");
     revalidatePath("/admin/pedidos");
@@ -188,6 +211,7 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
 export async function adminUpdateStatusAction(
   appointmentId: string,
   status: "DONE" | "CANCELED" | "NO_SHOW",
+  reason?: string,
 ): Promise<ActionResult> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, error: "Acesso restrito ao administrador." };
@@ -197,15 +221,22 @@ export async function adminUpdateStatusAction(
   if (appointment.status === "PENDING" && status !== "CANCELED") {
     return { ok: false, error: "Aceite o pedido antes de alterar o status." };
   }
+  if (status !== "CANCELED" && !canMarkAttendance(appointment.status, toISODate(appointment.date), appointment.startMin)) {
+    return { ok: false, error: "PAGO e FALTA só podem ser marcados depois que o horário começar." };
+  }
 
   if (status === "CANCELED") {
+    const parsedReason = reason === undefined ? undefined : cancelReasonSchema.safeParse(reason);
+    if (parsedReason && !parsedReason.success) return { ok: false, error: "O motivo pode ter no máximo 240 caracteres." };
     const result = await cancelBooking({
       appointmentId,
       actorId: admin.id,
       actorRole: "ADMIN",
+      reason: parsedReason?.data,
     });
     if (!result.ok) return result;
   } else {
+    const before = status === "DONE" ? await getLoyaltyForUser(appointment.userId) : null;
     await prisma.appointment.update({
       where: { id: appointmentId },
       data: {
@@ -213,12 +244,58 @@ export async function adminUpdateStatusAction(
         slotKey: status === "NO_SHOW" ? null : appointment.slotKey,
       },
     });
+    if (before && !before.rewardReady) {
+      const after = await getLoyaltyForUser(appointment.userId);
+      if (after && !after.rewardReady && after.stamps > before.stamps) {
+        await prisma.notification.create({
+          data: {
+            userId: appointment.userId,
+            title: "Novo ponto no cartão fidelidade",
+            body: `Seu atendimento foi confirmado. Cartão: ${after.stamps} de ${after.goal}.`,
+            href: "/perfil",
+          },
+        });
+      }
+      if (after?.rewardReady) {
+        await prisma.notification.create({
+          data: {
+            userId: appointment.userId,
+            title: "Cartão fidelidade completo",
+            body: `Você ganhou: ${after.reward}. Mostre esta mensagem na barbearia.`,
+            href: "/agendar",
+          },
+        });
+      }
+    }
   }
 
   revalidatePath("/admin/agenda");
-    revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/clientes");
+  revalidatePath("/admin/financas");
   revalidatePath("/perfil");
   revalidatePath("/agendar");
+  return { ok: true, data: undefined };
+}
+
+export async function dismissCancelNoticeAction(appointmentId: string): Promise<ActionResult> {
+  const user = await requireUser();
+  if (!user) return { ok: false, error: "Faça login para continuar." };
+  const parsed = z.string().min(1).safeParse(appointmentId);
+  if (!parsed.success) return { ok: false, error: "Agendamento inválido." };
+
+  await prisma.appointment.updateMany({
+    where: {
+      id: parsed.data,
+      userId: user.id,
+      status: "CANCELED",
+      cancelReason: { not: null },
+    },
+    data: { cancelNoticeSeenAt: new Date() },
+  });
+  revalidatePath("/perfil");
+  revalidatePath("/agendar");
+  revalidatePath("/cortes");
   return { ok: true, data: undefined };
 }
 

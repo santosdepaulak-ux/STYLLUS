@@ -3,11 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma";
 import { createBooking } from "../lib/booking";
-import { addDaysISO, todayISO, weekdayOfISO } from "../lib/datetime";
+import { addDaysISO, dateOnly, todayISO, weekdayOfISO } from "../lib/datetime";
+import { getSettings } from "../lib/settings";
+import { isClosedWeekday } from "../lib/slots";
 
-function nextOpenDate(): string {
+async function nextOpenDate(closedWeekdays: string): Promise<string> {
   let date = addDaysISO(todayISO(), 1);
-  while (weekdayOfISO(date) === 0) {
+  while (
+    isClosedWeekday(weekdayOfISO(date), closedWeekdays) ||
+    (await prisma.dayOff.findUnique({ where: { date: dateOnly(date) } }))
+  ) {
     date = addDaysISO(date, 1);
   }
   return date;
@@ -40,8 +45,9 @@ describe("duplicate booking", () => {
   });
 
   it("rejects a second booking on the same date and start time", async () => {
-    const dateISO = nextOpenDate();
-    const startMin = 480;
+    const settings = await getSettings();
+    const dateISO = await nextOpenDate(settings.closedWeekdays);
+    const startMin = settings.openMin;
     await prisma.appointment.deleteMany({
       where: { date: new Date(`${dateISO}T00:00:00.000Z`), startMin },
     });

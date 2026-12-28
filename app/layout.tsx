@@ -15,13 +15,13 @@ const bebas = Bebas_Neue({
 });
 
 export const metadata: Metadata = {
-  title: "STYLLUS BARBEARIA",
-  description: "Agende seu horário na STYLLUS BARBEARIA.",
-  applicationName: "STYLLUS BARBEARIA",
+  title: "SUA MARCA",
+  description: "Agende seu horário na SUA MARCA.",
+  applicationName: "SUA MARCA",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "STYLLUS",
+    title: "SUA MARCA",
     statusBarStyle: "black-translucent",
   },
   icons: {
@@ -41,6 +41,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body className={`${inter.variable} ${bebas.variable} antialiased`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__styllusInstallPrompt=e;});",
+          }}
+        />
         {children}
         <PwaRegister />
       </body>

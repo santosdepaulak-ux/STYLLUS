@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   ColumnDef,
@@ -13,8 +14,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/badge";
 import { formatMinutes, formatShortDate, todayISO, addDaysISO } from "@/lib/datetime";
-import { formatBRL } from "@/lib/money";
+import { appointmentPrice, formatBRL } from "@/lib/money";
 import { formatPhone, telHref, whatsappHref } from "@/lib/phone";
+import { adminSlotState, SLOT_BORDER, SLOT_LABEL } from "@/lib/slot-state";
+import { canMarkAttendance } from "@/lib/attendance";
+import { ATTENDANCE_CHANGED_EVENT } from "@/components/admin/attendance-reminder";
 import {
   adminAcceptAppointmentAction,
   adminCreateAppointmentAction,
@@ -33,6 +37,7 @@ type Row = {
     status: AppointmentStatus;
     note: string | null;
     priceCents: number;
+    fromPlan?: boolean;
     createdAt: string;
     dateISO: string;
     startMin: number;
@@ -60,7 +65,7 @@ export function AgendaBoard({
   kpis: { scheduled: number; done: number; expectedCents: number; realizedCents: number };
   services: ServiceOption[];
   clients: ClientOption[];
-  week: { dateISO: string; rows: Row[] }[];
+  week: { dateISO: string; rows: Row[]; dayOff: boolean }[];
   dayOff: boolean;
   daysOff: string[];
 }) {
@@ -70,6 +75,10 @@ export function AgendaBoard({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Row | null>(null);
   const [creating, setCreating] = useState(false);
+  const [canceling, setCanceling] = useState<NonNullable<Row["appointment"]> | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   const filtered = useMemo(() => {
@@ -114,14 +123,16 @@ export function AgendaBoard({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" aria-label="Dia anterior" onClick={() => go(addDaysISO(dateISO, -1))}>‹</Button>
-        <Button type="button" variant="outline" onClick={() => go(todayISO())}>Hoje</Button>
+        <Button type="button" variant="outline" onClick={() => go(todayISO())}>
+          {dateISO < todayISO() ? "Passado" : dateISO > todayISO() ? "Futuro" : "Hoje"}
+        </Button>
         <Button type="button" variant="outline" aria-label="Próximo dia" onClick={() => go(addDaysISO(dateISO, 1))}>›</Button>
         <Input type="date" value={dateISO} onChange={(event) => go(event.target.value)} className="max-w-44" aria-label="Escolher data" />
         <p className="text-sm text-muted">{formatShortDate(dateISO)}</p>
       </div>
 
       <p className="text-sm text-muted">
-        {kpis.scheduled} agendados · {kpis.done} concluídos · {formatBRL(kpis.expectedCents)} previstos
+        {kpis.scheduled} agendados · {kpis.done} pagos · {formatBRL(kpis.expectedCents)} previstos
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -180,9 +191,9 @@ export function AgendaBoard({
           <option value="livre">Livres</option>
           <option value="PENDING">Aguardando</option>
           <option value="SCHEDULED">Agendado</option>
-          <option value="DONE">Concluído</option>
+          <option value="DONE">Pago</option>
           <option value="CANCELED">Cancelado</option>
-          <option value="NO_SHOW">Não compareceu</option>
+          <option value="NO_SHOW">Falta</option>
         </select>
         <Button type="button" variant={view === "lista" ? "primary" : "outline"} onClick={() => setView("lista")}>Lista</Button>
         <Button type="button" variant={view === "semana" ? "primary" : "outline"} onClick={() => setView("semana")}>Semana</Button>
@@ -204,24 +215,27 @@ export function AgendaBoard({
             </tbody>
           </table>
           {filtered.map((row) => (
-            <div key={row.startMin} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+            <div
+              key={row.startMin}
+              className={`flex items-center justify-between gap-3 rounded-xl border bg-surface p-3 ${SLOT_BORDER[adminSlotState({ dayOff, blocked: row.blocked, status: row.appointment?.status })]}`}
+            >
               <button
                 type="button"
-                className="min-h-11 flex-1 text-left"
+                className="min-h-11 min-w-0 flex-1 text-left"
                 onClick={() => row.appointment && setSelected(row)}
                 disabled={!row.appointment}
               >
                 <span className="font-display text-2xl text-blue">{formatMinutes(row.startMin)}</span>
                 {row.appointment ? (
                   <span className="mt-1 block text-sm">
-                    {row.appointment.clientName} · {row.appointment.serviceName} · {formatBRL(row.appointment.priceCents)}
+                    {row.appointment.clientName} · {row.appointment.serviceName} · {appointmentPrice(row.appointment.priceCents, row.appointment.fromPlan)}
                   </span>
                 ) : (
-                  <span className="mt-1 block text-sm text-muted">{row.blocked ? "Bloqueado" : "Livre"}</span>
+                  <span className="mt-1 block text-sm text-muted">{row.blocked ? "Bloqueado" : dayOff ? "Folga" : "Livre"}</span>
                 )}
               </button>
               {row.appointment ? (
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 max-sm:max-w-[48%]">
                   <StatusBadge status={row.appointment.status} />
                   {row.appointment.status === "PENDING" && (
                     <Button
@@ -235,17 +249,16 @@ export function AgendaBoard({
                       Aceitar
                     </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="danger"
-                    onClick={async () => {
-                      const result = await adminUpdateStatusAction(row.appointment!.id, "CANCELED");
-                      setMessage(result.ok ? "Horário desmarcado." : result.error);
-                      router.refresh();
-                    }}
-                  >
-                    Desmarcar
-                  </Button>
+                  {row.appointment.status === "SCHEDULED" && canMarkAttendance(row.appointment.status, row.appointment.dateISO, row.appointment.startMin) ? (
+                    <>
+                      <Button type="button" variant="success" onClick={() => void updateStatus(row.appointment!.id, "DONE")}>PAGO</Button>
+                      <Button type="button" variant="outline" className="border-red text-red" onClick={() => void updateStatus(row.appointment!.id, "NO_SHOW")}>FALTA</Button>
+                    </>
+                  ) : (
+                    <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(row.appointment); }}>
+                      Desmarcar
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <Button
@@ -280,9 +293,12 @@ export function AgendaBoard({
                   <td className="p-2 text-blue">{formatMinutes(slot.startMin)}</td>
                   {week.map((day) => {
                     const cell = day.rows.find((item) => item.startMin === slot.startMin);
+                    const state = adminSlotState({ dayOff: day.dayOff, blocked: Boolean(cell?.blocked), status: cell?.appointment?.status });
                     return (
-                      <td key={day.dateISO} className="p-2">
-                        {cell?.appointment ? cell.appointment.clientName : cell?.blocked ? "Bloqueado" : "Livre"}
+                      <td key={day.dateISO} className="p-1">
+                        <div className={`rounded-lg border px-2 py-1 ${SLOT_BORDER[state]}`}>
+                          {cell?.appointment ? cell.appointment.clientName : SLOT_LABEL[state] || "Livre"}
+                        </div>
                       </td>
                     );
                   })}
@@ -293,7 +309,7 @@ export function AgendaBoard({
         </div>
       )}
 
-      {selected?.appointment && (
+      {selected?.appointment && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60" role="dialog" aria-modal="true" aria-label="Detalhes do agendamento">
           <div className="h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-5">
             <h2 className="text-3xl">{selected.appointment.clientName}</h2>
@@ -302,7 +318,7 @@ export function AgendaBoard({
             </p>
             <a
               className="mt-2 inline-flex min-h-11 items-center text-sm text-blue"
-              href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na STYLLUS está confirmado.`)}
+              href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na SUA MARCA está confirmado.`)}
               target="_blank"
               rel="noreferrer"
             >
@@ -310,7 +326,7 @@ export function AgendaBoard({
             </a>
             <dl className="mt-4 space-y-2 text-sm">
               <div><dt className="text-muted">Serviço</dt><dd>{selected.appointment.serviceName}</dd></div>
-              <div><dt className="text-muted">Valor</dt><dd>{formatBRL(selected.appointment.priceCents)}</dd></div>
+              <div><dt className="text-muted">Valor</dt><dd>{appointmentPrice(selected.appointment.priceCents, selected.appointment.fromPlan)}</dd></div>
               <div><dt className="text-muted">Data e hora</dt><dd>{formatShortDate(selected.appointment.dateISO)} · {formatMinutes(selected.appointment.startMin)}</dd></div>
               <div><dt className="text-muted">Observação</dt><dd>{selected.appointment.note || "Sem observação"}</dd></div>
               <div><dt className="text-muted">Reservado em</dt><dd>{new Date(selected.appointment.createdAt).toLocaleString("pt-BR")}</dd></div>
@@ -329,9 +345,31 @@ export function AgendaBoard({
                   Aceitar pedido
                 </Button>
               )}
-              <Button type="button" variant="success" onClick={() => void updateStatus(selected.appointment!.id, "DONE")}>Marcar como concluído</Button>
-              <Button type="button" variant="danger" onClick={() => void updateStatus(selected.appointment!.id, "CANCELED")}>Cancelar</Button>
-              <Button type="button" variant="outline" onClick={() => void updateStatus(selected.appointment!.id, "NO_SHOW")}>Não compareceu</Button>
+              {canMarkAttendance(selected.appointment.status, selected.appointment.dateISO, selected.appointment.startMin) ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant={selected.appointment.status === "DONE" ? "success" : "outline"}
+                    className={selected.appointment.status === "DONE" ? undefined : "border-success text-success"}
+                    aria-pressed={selected.appointment.status === "DONE"}
+                    onClick={() => void updateStatus(selected.appointment!.id, "DONE")}
+                  >
+                    PAGO
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={selected.appointment.status === "NO_SHOW" ? "danger" : "outline"}
+                    className={selected.appointment.status === "NO_SHOW" ? undefined : "border-red text-red"}
+                    aria-pressed={selected.appointment.status === "NO_SHOW"}
+                    onClick={() => void updateStatus(selected.appointment!.id, "NO_SHOW")}
+                  >
+                    FALTA
+                  </Button>
+                </div>
+              ) : selected.appointment.status === "SCHEDULED" ? (
+                <p className="text-sm text-muted">PAGO e FALTA aparecem aqui quando o horário começar.</p>
+              ) : null}
+              <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(selected.appointment); }}>Cancelar</Button>
               <Button
                 type="button"
                 variant="outline"
@@ -355,10 +393,58 @@ export function AgendaBoard({
               <Button type="button" variant="ghost" onClick={() => setSelected(null)}>Fechar</Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
-      {creating && (
+      {canceling && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 px-4" role="dialog" aria-modal="true" aria-labelledby="admin-cancel-title">
+          <div className="w-full max-w-sm rounded-xl border border-line bg-surface p-5">
+            <h2 id="admin-cancel-title" className="text-3xl">Desmarcar horário?</h2>
+            <p className="mt-2 text-sm text-ink">
+              Você tem certeza que quer desmarcar o horário com “{canceling.clientName}” para o dia {formatShortDate(canceling.dateISO)} e horário {formatMinutes(canceling.startMin)}?
+            </p>
+            <label className="mt-3 block text-sm text-muted" htmlFor="cancel-reason">Motivo do cancelamento</label>
+            <textarea
+              id="cancel-reason"
+              className="mt-1 min-h-24 w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink"
+              maxLength={240}
+              value={cancelReason}
+              onChange={(event) => setCancelReason(event.target.value)}
+              placeholder="Escreva o motivo para o cliente"
+            />
+            {cancelError && <p className="mt-2 text-sm text-red" role="alert">{cancelError}</p>}
+            <div className="mt-4 flex gap-2">
+              <Button type="button" variant="outline" disabled={cancelBusy} onClick={() => setCanceling(null)}>Voltar</Button>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={cancelBusy || cancelReason.trim().length < 3}
+                onClick={async () => {
+                  setCancelBusy(true);
+                  setCancelError("");
+                  const result = await adminUpdateStatusAction(canceling.id, "CANCELED", cancelReason);
+                  setCancelBusy(false);
+                  if (!result.ok) {
+                    setCancelError(result.error);
+                    return;
+                  }
+                  setMessage("Horário desmarcado.");
+                  window.dispatchEvent(new Event(ATTENDANCE_CHANGED_EVENT));
+                  setCanceling(null);
+                  setSelected(null);
+                  router.refresh();
+                }}
+              >
+                Confirmar
+              </Button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+
+      {creating && typeof document !== "undefined" && createPortal(
         <NewAppointmentModal
           dateISO={dateISO}
           services={services}
@@ -369,14 +455,16 @@ export function AgendaBoard({
             setCreating(false);
             router.refresh();
           }}
-        />
+        />,
+        document.body,
       )}
     </div>
   );
 
   async function updateStatus(id: string, status: "DONE" | "CANCELED" | "NO_SHOW") {
     const result = await adminUpdateStatusAction(id, status);
-    setMessage(result.ok ? "Status atualizado." : result.error);
+    setMessage(result.ok ? (status === "DONE" ? "Marcado como PAGO." : status === "NO_SHOW" ? "Marcado como FALTA." : "Status atualizado.") : result.error);
+    if (result.ok) window.dispatchEvent(new Event(ATTENDANCE_CHANGED_EVENT));
     setSelected(null);
     router.refresh();
   }

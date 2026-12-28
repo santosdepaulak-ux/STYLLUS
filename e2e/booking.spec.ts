@@ -21,6 +21,7 @@ test("cliente se cadastra e agenda um horário", async ({ page, browser }) => {
 
   const freeSlot = page.locator("button:not([disabled])").filter({ hasText: /^\d{2}:\d{2}$/ }).first();
   await freeSlot.click();
+  await expect(page.getByText("Escolha o serviço.")).toBeVisible();
   await expect(page.getByText("Duração: 1 hora").first()).toBeVisible();
   await expect(page.getByText("R$ 35,00")).toBeVisible();
   await expect(page.getByText("R$ 50,00")).toBeVisible();

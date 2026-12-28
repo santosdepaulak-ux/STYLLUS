@@ -4,6 +4,8 @@ import { dateOnly, isSlotStarted, toISODate, zonedStart } from "@/lib/datetime";
 import { getSettings } from "@/lib/settings";
 import { generateDaySlots, isClosedWeekday, OCCUPYING_STATUSES, slotKey } from "@/lib/slots";
 import { weekdayOfISO } from "@/lib/datetime";
+import { notifyAdminsOfRequest, notifyClientOfDecision } from "@/lib/notifications";
+import { splitIds } from "@/lib/plan-rules";
 
 export const SLOT_TAKEN_MESSAGE = "Esse horário acabou de ser reservado, escolha outro";
 
@@ -50,7 +52,7 @@ export async function assertSlotBookable(dateISO: string, startMin: number, now:
 export async function createBooking(
   input: BookInput,
   now: Date = new Date(),
-  options?: { confirmed?: boolean },
+  options?: { confirmed?: boolean; subscriptionId?: string | null },
 ) {
   const check = await assertSlotBookable(input.dateISO, input.startMin, now);
   if (!check.ok) return check;
@@ -61,30 +63,18 @@ export async function createBooking(
   if (!service) {
     return { ok: false as const, error: "Serviço indisponível." };
   }
+  if (input.startMin + service.durationMin > check.settings.closeMin) {
+    return { ok: false as const, error: "Esse serviço não cabe antes do fechamento." };
+  }
 
   const day = dateOnly(input.dateISO);
   const key = slotKey(input.dateISO, input.startMin);
+  const endMin = input.startMin + service.durationMin;
 
   try {
     const appointment = await prisma.$transaction(async (tx) => {
-      const taken = await tx.appointment.findFirst({
-        where: {
-          date: day,
-          startMin: input.startMin,
-          status: { in: [...OCCUPYING_STATUSES] },
-        },
-        select: { id: true },
-      });
-      if (taken) {
-        throw new Error("SLOT_TAKEN");
-      }
-
-      const blocked = await tx.blockedSlot.findUnique({
-        where: { date_startMin: { date: day, startMin: input.startMin } },
-      });
-      if (blocked) {
-        throw new Error("SLOT_BLOCKED");
-      }
+      const conflict = await durationConflict(tx, day, input.startMin, endMin);
+      if (conflict) throw new Error(conflict);
 
       return tx.appointment.create({
         data: {
@@ -93,7 +83,8 @@ export async function createBooking(
           date: day,
           startMin: input.startMin,
           endMin: input.startMin + service.durationMin,
-          priceCents: service.priceCents,
+          priceCents: options?.subscriptionId ? 0 : service.priceCents,
+          subscriptionId: options?.subscriptionId ?? null,
           status: options?.confirmed ? "SCHEDULED" : "PENDING",
           note: input.note?.trim() ? input.note.trim() : null,
           slotKey: key,
@@ -101,6 +92,10 @@ export async function createBooking(
         include: { service: true, user: true },
       });
     });
+
+    if (appointment.status === "PENDING") {
+      await notifyAdminsOfRequest(appointment);
+    }
 
     return { ok: true as const, appointment };
   } catch (error) {
@@ -118,7 +113,10 @@ export async function createBooking(
 }
 
 export async function acceptBooking(appointmentId: string) {
-  const appointment = await prisma.appointment.findUnique({ where: { id: appointmentId } });
+  const appointment = await prisma.appointment.findUnique({
+    where: { id: appointmentId },
+    include: { user: true },
+  });
   if (!appointment) return { ok: false as const, error: "Pedido não encontrado." };
   if (appointment.status !== "PENDING") {
     return { ok: false as const, error: "Este pedido já foi respondido." };
@@ -128,6 +126,7 @@ export async function acceptBooking(appointmentId: string) {
     where: { id: appointment.id },
     data: { status: "SCHEDULED" },
   });
+  await notifyClientOfDecision(appointment, "accepted", true);
   return { ok: true as const };
 }
 
@@ -135,11 +134,13 @@ export async function cancelBooking(options: {
   appointmentId: string;
   actorId: string;
   actorRole: "CLIENT" | "ADMIN";
+  reason?: string;
   now?: Date;
 }) {
   const now = options.now ?? new Date();
   const appointment = await prisma.appointment.findUnique({
     where: { id: options.appointmentId },
+    include: { user: true },
   });
   if (!appointment) {
     return { ok: false as const, error: "Agendamento não encontrado." };
@@ -149,6 +150,14 @@ export async function cancelBooking(options: {
   }
   if (appointment.status !== "SCHEDULED" && appointment.status !== "PENDING") {
     return { ok: false as const, error: "Este agendamento não pode ser cancelado." };
+  }
+
+  const reason = options.reason?.trim() ?? "";
+  if (options.actorRole === "ADMIN" && reason.length < 3) {
+    return { ok: false as const, error: "Escreva o motivo do cancelamento." };
+  }
+  if (reason.length > 240) {
+    return { ok: false as const, error: "O motivo pode ter no máximo 240 caracteres." };
   }
 
   if (options.actorRole !== "ADMIN" && appointment.status === "SCHEDULED") {
@@ -165,8 +174,17 @@ export async function cancelBooking(options: {
 
   await prisma.appointment.update({
     where: { id: appointment.id },
-    data: { status: "CANCELED", slotKey: null },
+    data: {
+      status: "CANCELED",
+      slotKey: null,
+      cancelReason: options.actorRole === "ADMIN" ? reason : null,
+      cancelNoticeSeenAt: null,
+    },
   });
+
+  if (options.actorRole === "ADMIN") {
+    await notifyClientOfDecision(appointment, "canceled", appointment.status === "PENDING", reason);
+  }
 
   return { ok: true as const };
 }
@@ -183,7 +201,7 @@ export async function rescheduleBooking(options: {
   const now = options.now ?? new Date();
   const appointment = await prisma.appointment.findUnique({
     where: { id: options.appointmentId },
-    include: { service: true },
+    include: { service: true, subscription: true },
   });
   if (!appointment) {
     return { ok: false as const, error: "Agendamento não encontrado." };
@@ -217,22 +235,23 @@ export async function rescheduleBooking(options: {
     if (!nextService) return { ok: false as const, error: "Serviço indisponível." };
     service = nextService;
   }
+  if (options.startMin + service.durationMin > check.settings.closeMin) {
+    return { ok: false as const, error: "Esse serviço não cabe antes do fechamento." };
+  }
 
   const day = dateOnly(options.dateISO);
   const key = slotKey(options.dateISO, options.startMin);
+  const endMin = options.startMin + service.durationMin;
+  const keepsPlan = Boolean(
+    appointment.subscription &&
+      (splitIds(appointment.subscription.serviceIds).length === 0 ||
+        splitIds(appointment.subscription.serviceIds).includes(service.id)),
+  );
 
   try {
     const updated = await prisma.$transaction(async (tx) => {
-      const taken = await tx.appointment.findFirst({
-        where: {
-          date: day,
-          startMin: options.startMin,
-          status: { in: [...OCCUPYING_STATUSES] },
-          id: { not: appointment.id },
-        },
-        select: { id: true },
-      });
-      if (taken) throw new Error("SLOT_TAKEN");
+      const conflict = await durationConflict(tx, day, options.startMin, endMin, appointment.id);
+      if (conflict) throw new Error(conflict);
 
       return tx.appointment.update({
         where: { id: appointment.id },
@@ -241,7 +260,8 @@ export async function rescheduleBooking(options: {
           startMin: options.startMin,
           endMin: options.startMin + service.durationMin,
           serviceId: service.id,
-          priceCents: service.priceCents,
+          priceCents: keepsPlan ? 0 : service.priceCents,
+          subscriptionId: keepsPlan ? appointment.subscriptionId : null,
           slotKey: key,
         },
         include: { service: true, user: true },
@@ -252,9 +272,40 @@ export async function rescheduleBooking(options: {
     if (error instanceof Error && error.message === "SLOT_TAKEN") {
       return { ok: false as const, error: SLOT_TAKEN_MESSAGE };
     }
+    if (error instanceof Error && error.message === "SLOT_BLOCKED") {
+      return { ok: false as const, error: "Este horário está bloqueado." };
+    }
     if (isUniqueConflict(error)) {
       return { ok: false as const, error: SLOT_TAKEN_MESSAGE };
     }
     throw error;
   }
+}
+
+async function durationConflict(
+  tx: Prisma.TransactionClient,
+  day: Date,
+  startMin: number,
+  endMin: number,
+  ignoreId?: string,
+) {
+  const appointments = await tx.appointment.findMany({
+    where: {
+      date: day,
+      status: { in: [...OCCUPYING_STATUSES] },
+      ...(ignoreId ? { id: { not: ignoreId } } : {}),
+    },
+    select: { startMin: true, endMin: true },
+  });
+  if (appointments.some((item) => startMin < item.endMin && item.startMin < endMin)) {
+    return "SLOT_TAKEN";
+  }
+  const blocked = await tx.blockedSlot.findMany({
+    where: { date: day },
+    select: { startMin: true },
+  });
+  if (blocked.some((item) => item.startMin >= startMin && item.startMin < endMin)) {
+    return "SLOT_BLOCKED";
+  }
+  return null;
 }

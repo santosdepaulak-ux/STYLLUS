@@ -23,7 +23,7 @@ export default async function AdminAgendaPage({
   const week = [];
   for (const item of weekDates) {
     const data = await getAdminDay(item);
-    week.push({ dateISO: item, rows: data.rows });
+    week.push({ dateISO: item, rows: data.rows, dayOff: data.dayOff });
   }
 
   const today = todayISO();

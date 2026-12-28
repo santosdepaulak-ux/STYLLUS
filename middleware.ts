@@ -20,7 +20,7 @@ export default auth((request) => {
 
   if (session?.user && isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = session.user.role === "ADMIN" ? "/admin/agenda" : "/perfil";
+    url.pathname = session.user.role === "ADMIN" ? "/admin/agenda" : "/";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -32,9 +32,9 @@ export default auth((request) => {
     return NextResponse.redirect(url);
   }
 
-  if (session?.user?.role === "ADMIN" && (pathname === "/agendar" || pathname === "/cortes")) {
+  if (session?.user?.role === "ADMIN" && (pathname === "/agendar" || pathname === "/cortes" || pathname === "/loja" || pathname.startsWith("/loja/"))) {
     const url = request.nextUrl.clone();
-    url.pathname = pathname === "/cortes" ? "/admin/cortes" : "/admin/pedidos";
+    url.pathname = pathname === "/cortes" ? "/admin/cortes" : pathname === "/loja" || pathname.startsWith("/loja/") ? "/admin/loja" : "/admin/pedidos";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -44,6 +44,6 @@ export default auth((request) => {
 
 export const config = {
   matcher: [
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|manifest.json|icons/|haircuts/|uploads/|sw.js|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
+    "/((?!api/auth|api/cron|_next/static|_next/image|favicon.ico|manifest.json|icons/|haircuts/|uploads/|sw.js|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
   ],
 };

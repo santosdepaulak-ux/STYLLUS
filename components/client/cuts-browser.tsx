@@ -33,7 +33,7 @@ const SIZES = [
 const SIZE_LABEL = { PEQUENO: "Pequeno", MEDIO: "Médio", GRANDE: "Grande" } as const;
 const TYPE_LABEL = { CRESPO: "Crespo", LISO: "Liso", ONDULADO: "Ondulado", CACHEADO: "Cacheado" } as const;
 
-export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
+export function CutsBrowser({ cuts, shopWhatsapp }: { cuts: Cut[]; shopWhatsapp: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const tipo = params.get("tipo");
@@ -158,7 +158,7 @@ export function CutsBrowser({ cuts }: { cuts: Cut[] }) {
           {whatsMessage && (
             <Button asChild variant="outline">
               <a
-                href={whatsappHref(process.env.NEXT_PUBLIC_SHOP_WHATSAPP ?? "5544999990001", whatsMessage)}
+                href={whatsappHref(shopWhatsapp, whatsMessage)}
                 target="_blank"
                 rel="noreferrer"
               >

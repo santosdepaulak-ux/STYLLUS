@@ -1,6 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import type { ActionResult } from "@/lib/utils";
+import { prisma } from "@/lib/prisma";
 
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -13,8 +12,6 @@ export async function saveHaircutImage(file: File): Promise<ActionResult<string>
     return { ok: false, error: "A imagem deve ter no máximo 2 MB." };
   }
 
-  const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -22,6 +19,8 @@ export async function saveHaircutImage(file: File): Promise<ActionResult<string>
   const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "haircuts";
 
   if (supabaseUrl && supabaseKey) {
+    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
     const endpoint = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/${bucket}/${filename}`;
     const response = await fetch(endpoint, {
       method: "POST",
@@ -41,8 +40,11 @@ export async function saveHaircutImage(file: File): Promise<ActionResult<string>
     };
   }
 
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  await fs.mkdir(uploadsDir, { recursive: true });
-  await fs.writeFile(path.join(uploadsDir, filename), buffer);
-  return { ok: true, data: `/uploads/${filename}` };
+  const media = await prisma.mediaFile.create({
+    data: {
+      mimeType: file.type,
+      bytes: buffer,
+    },
+  });
+  return { ok: true, data: `/api/media/${media.id}` };
 }

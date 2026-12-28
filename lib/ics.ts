@@ -22,13 +22,13 @@ export function buildAppointmentICS(input: {
   const start = zonedStart(input.dateISO, input.startMin);
   const end = zonedStart(input.dateISO, input.endMin);
   const stamp = toICSDate(new Date());
-  const summary = `STYLLUS BARBEARIA — ${input.serviceName}`;
+  const summary = `SUA MARCA — ${input.serviceName}`;
   const description = `Agendamento de ${input.clientName} às ${formatMinutes(input.startMin)}.`;
 
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//STYLLUS BARBEARIA//Agendamento//PT",
+    "PRODID:-//SUA MARCA//Agendamento//PT",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
@@ -38,7 +38,7 @@ export function buildAppointmentICS(input: {
     `DTEND:${toICSDate(end)}`,
     `SUMMARY:${summary}`,
     `DESCRIPTION:${description}`,
-    "LOCATION:STYLLUS BARBEARIA",
+    "LOCATION:SUA MARCA",
     "END:VEVENT",
     "END:VCALENDAR",
     "",

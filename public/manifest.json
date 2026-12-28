@@ -1,8 +1,10 @@
 {
-  "name": "STYLLUS BARBEARIA",
-  "short_name": "STYLLUS",
-  "description": "Agende seu horário na STYLLUS BARBEARIA.",
+  "name": "SUA MARCA",
+  "short_name": "SUA MARCA",
+  "description": "Agende seu horário na SUA MARCA.",
+  "id": "/",
   "start_url": "/perfil",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0a0a0a",

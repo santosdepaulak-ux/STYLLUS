@@ -1,6 +1,6 @@
-# STYLLUS BARBEARIA
+# SUA MARCA
 
-Sistema de agendamento da STYLLUS BARBEARIA. O cliente se cadastra com nome, telefone e PIN, agenda um horário, acompanha gastos e recebe sugestões de corte. O administrador aceita pedidos, cancela horários, vê a agenda do dia e gerencia o catálogo.
+Sistema de agendamento da SUA MARCA. O cliente se cadastra com nome, telefone e PIN, agenda um horário, acompanha gastos e recebe sugestões de corte. O administrador aceita pedidos, cancela horários, vê a agenda do dia e gerencia o catálogo.
 
 ## Como rodar
 
@@ -18,7 +18,7 @@ Administrador de teste (troque no primeiro acesso):
 
 - Usuário: `admin`
 - PIN: `0000`
-- Nome: Administrador STYLLUS
+- Nome: Administrador
 
 O telefone do administrador continua cadastrado como `(44) 99999-0001` para contato, mas o acesso é pelo usuário `admin`. Clientes seguem entrando com telefone e PIN numérico.
 
