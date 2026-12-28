@@ -221,7 +221,7 @@ export function AgendaBoard({
             >
               <button
                 type="button"
-                className="min-h-11 flex-1 text-left"
+                className="min-h-11 min-w-0 flex-1 text-left"
                 onClick={() => row.appointment && setSelected(row)}
                 disabled={!row.appointment}
               >
@@ -235,7 +235,7 @@ export function AgendaBoard({
                 )}
               </button>
               {row.appointment ? (
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 max-sm:max-w-[48%]">
                   <StatusBadge status={row.appointment.status} />
                   {row.appointment.status === "PENDING" && (
                     <Button
