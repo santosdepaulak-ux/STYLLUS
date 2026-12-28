@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { maskPhoneInput } from "@/lib/phone";
+import { formatAddress, formatZip, mapEmbedUrl, mapLinkUrl } from "@/lib/shop-info";
 import { saveSystemSettingsAction } from "@/server/actions/settings";
 import type { SystemMode } from "@/lib/features";
 
@@ -17,6 +18,14 @@ type SettingsState = {
   featureProfile: boolean;
   featureRequests: boolean;
   featureShop: boolean;
+  featureHome: boolean;
+  instagramUrl: string;
+  addressStreet: string;
+  addressNumber: string;
+  addressDistrict: string;
+  addressCity: string;
+  addressState: string;
+  addressZip: string;
   pixKey: string;
   shopWhatsapp: string;
   openMin: number;
@@ -38,12 +47,13 @@ type BooleanKey = {
 }[keyof SettingsState];
 
 const MODES: { id: SystemMode; title: string; text: string }[] = [
-  { id: "COMPLEX", title: "Completo", text: "Mantém o sistema como está hoje, com serviços, catálogo, perfil e pedidos." },
-  { id: "SIMPLE", title: "Simplificado", text: "O cliente fica só com a agenda. A escolha do serviço e a aprovação continuam. Catálogo e perfil ficam ocultos." },
+  { id: "COMPLEX", title: "Completo", text: "Mantém o sistema completo, com página inicial, serviços, catálogo, perfil e pedidos." },
+  { id: "SIMPLE", title: "Simplificado", text: "O cliente fica só com a agenda. A escolha do serviço e a aprovação continuam. Página inicial, catálogo e perfil ficam ocultos." },
   { id: "CUSTOM", title: "Personalizado", text: "Você escolhe o que fica ligado e o que fica desligado." },
 ];
 
 const CUSTOM_OPTIONS: { key: BooleanKey; label: string }[] = [
+  { key: "featureHome", label: "Página inicial com WhatsApp, Instagram e informações" },
   { key: "featureServices", label: "Escolha de serviço no agendamento" },
   { key: "featureCatalog", label: "Catálogo de cortes" },
   { key: "featureProfile", label: "Perfil do cliente" },
@@ -84,6 +94,57 @@ export function SettingsBoard({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [zipStatus, setZipStatus] = useState("");
+  const address = {
+    street: state.addressStreet,
+    number: state.addressNumber,
+    district: state.addressDistrict,
+    city: state.addressCity,
+    state: state.addressState,
+    zip: state.addressZip,
+  };
+  const addressLine = formatAddress(address);
+  const [mapAddress, setMapAddress] = useState(address);
+
+  const { addressStreet, addressNumber, addressDistrict, addressCity, addressState, addressZip } = state;
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMapAddress({
+      street: addressStreet,
+      number: addressNumber,
+      district: addressDistrict,
+      city: addressCity,
+      state: addressState,
+      zip: addressZip,
+    }), 800);
+    return () => window.clearTimeout(timer);
+  }, [addressStreet, addressNumber, addressDistrict, addressCity, addressState, addressZip]);
+
+  const mapUrl = mapEmbedUrl(mapAddress);
+  const mapsLink = mapLinkUrl(address);
+
+  async function lookupZip(value: string) {
+    const digits = value.replace(/\D/g, "");
+    if (digits.length !== 8) return;
+    setZipStatus("Buscando endereço pelo CEP...");
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+      const data = await response.json() as { erro?: boolean; logradouro?: string; bairro?: string; localidade?: string; uf?: string };
+      if (!response.ok || data.erro) {
+        setZipStatus("CEP não encontrado. Preencha o endereço abaixo.");
+        return;
+      }
+      setState((current) => ({
+        ...current,
+        addressStreet: data.logradouro || current.addressStreet,
+        addressDistrict: data.bairro || current.addressDistrict,
+        addressCity: data.localidade || current.addressCity,
+        addressState: data.uf || current.addressState,
+      }));
+      setZipStatus("Endereço preenchido pelo CEP. Confira e coloque o número.");
+    } catch {
+      setZipStatus("Não foi possível buscar o CEP agora. Preencha o endereço abaixo.");
+    }
+  }
 
   function set<K extends keyof SettingsState>(key: K, value: SettingsState[K]) {
     setState((current) => ({ ...current, [key]: value }));
@@ -200,6 +261,88 @@ export function SettingsBoard({
           />
           <p className="text-sm text-muted">Essa chave aparece para o cliente quando ele escolhe pagar com Pix.</p>
         </div>
+      </Section>
+
+      <Section title="Página inicial e endereço">
+        <p className="text-sm text-muted">
+          O cliente vê esses dados na página inicial: o botão do WhatsApp usa o número acima, o do Instagram usa o perfil abaixo e Informações mostra os horários e o mapa.
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="instagram">Instagram</Label>
+          <Input
+            id="instagram"
+            value={state.instagramUrl}
+            onChange={(event) => set("instagramUrl", event.target.value)}
+            placeholder="@styllusbarbearia ou link do perfil"
+            maxLength={200}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+          <div className="space-y-2">
+            <Label htmlFor="address-zip">CEP</Label>
+            <Input
+              id="address-zip"
+              inputMode="numeric"
+              value={state.addressZip}
+              onChange={(event) => {
+                const value = formatZip(event.target.value);
+                set("addressZip", value);
+                void lookupZip(value);
+              }}
+              placeholder="87400-000"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="address-street">Rua</Label>
+            <Input id="address-street" value={state.addressStreet} maxLength={120} onChange={(event) => set("addressStreet", event.target.value)} />
+          </div>
+        </div>
+        {zipStatus && <p className="text-xs text-muted" role="status">{zipStatus}</p>}
+        <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
+          <div className="space-y-2">
+            <Label htmlFor="address-number">Número</Label>
+            <Input id="address-number" value={state.addressNumber} maxLength={20} onChange={(event) => set("addressNumber", event.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="address-district">Bairro</Label>
+            <Input id="address-district" value={state.addressDistrict} maxLength={80} onChange={(event) => set("addressDistrict", event.target.value)} />
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[1fr_6rem]">
+          <div className="space-y-2">
+            <Label htmlFor="address-city">Cidade</Label>
+            <Input id="address-city" value={state.addressCity} maxLength={80} onChange={(event) => set("addressCity", event.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="address-state">Estado</Label>
+            <Input
+              id="address-state"
+              value={state.addressState}
+              maxLength={2}
+              placeholder="PR"
+              onChange={(event) => set("addressState", event.target.value.toUpperCase())}
+            />
+          </div>
+        </div>
+        {mapUrl ? (
+          <div className="space-y-2">
+            <p className="text-sm text-ink">{addressLine}</p>
+            <iframe
+              title="Prévia do mapa"
+              src={mapUrl}
+              className="h-56 w-full rounded-xl border border-line"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            {mapsLink && (
+              <a className="inline-flex min-h-11 items-center text-sm text-blue" href={mapsLink} target="_blank" rel="noreferrer">
+                Abrir no Google Maps
+              </a>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-muted">Preencha pelo menos a rua e a cidade para o mapa aparecer.</p>
+        )}
       </Section>
 
       <Section title="Loja">

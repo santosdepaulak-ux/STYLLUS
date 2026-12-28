@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { normalizePhone } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
+import { instagramUrl } from "@/lib/shop-info";
 import { requireAdmin } from "@/lib/session";
 import type { ActionResult } from "@/lib/utils";
 
@@ -14,6 +15,14 @@ const settingsSchema = z.object({
   featureProfile: z.boolean(),
   featureRequests: z.boolean(),
   featureShop: z.boolean(),
+  featureHome: z.boolean(),
+  instagramUrl: z.string().trim().max(200),
+  addressStreet: z.string().trim().max(120),
+  addressNumber: z.string().trim().max(20),
+  addressDistrict: z.string().trim().max(80),
+  addressCity: z.string().trim().max(80),
+  addressState: z.string().trim().max(2, "Use a sigla do estado, como PR."),
+  addressZip: z.string().trim().max(9),
   pixKey: z.string().trim().max(140, "A chave Pix deve ter no máximo 140 caracteres."),
   shopWhatsapp: z.string().trim().max(20),
   openMin: z.number().int().min(0).max(1439),
@@ -53,6 +62,16 @@ export async function saveSystemSettingsAction(input: unknown): Promise<ActionRe
     shopWhatsapp = normalized;
   }
 
+  let instagram = "";
+  if (data.instagramUrl) {
+    const url = instagramUrl(data.instagramUrl);
+    if (!url) return { ok: false, error: "Informe o Instagram como @usuario ou o link do perfil." };
+    instagram = url;
+  }
+
+  const zipDigits = data.addressZip.replace(/\D/g, "");
+  if (zipDigits && zipDigits.length !== 8) return { ok: false, error: "O CEP precisa ter 8 números." };
+
   const values = {
     systemMode: data.systemMode,
     featureServices: data.featureServices,
@@ -60,6 +79,14 @@ export async function saveSystemSettingsAction(input: unknown): Promise<ActionRe
     featureProfile: data.featureProfile,
     featureRequests: data.featureRequests,
     featureShop: data.featureShop,
+    featureHome: data.featureHome,
+    instagramUrl: instagram,
+    addressStreet: data.addressStreet,
+    addressNumber: data.addressNumber,
+    addressDistrict: data.addressDistrict,
+    addressCity: data.addressCity,
+    addressState: data.addressState.toUpperCase(),
+    addressZip: zipDigits,
     pixKey: data.pixKey,
     shopWhatsapp,
     openMin: data.openMin,

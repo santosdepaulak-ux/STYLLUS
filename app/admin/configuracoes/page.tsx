@@ -3,6 +3,7 @@ import { SettingsBoard } from "@/components/admin/settings-board";
 import { formatPhone } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
+import { formatZip } from "@/lib/shop-info";
 import { parseClosedWeekdays } from "@/lib/slots";
 import type { SystemMode } from "@/lib/features";
 
@@ -28,6 +29,14 @@ export default async function AdminSettingsPage() {
         featureProfile: settings?.featureProfile ?? true,
         featureRequests: settings?.featureRequests ?? true,
         featureShop: settings?.featureShop ?? false,
+        featureHome: settings?.featureHome ?? true,
+        instagramUrl: settings?.instagramUrl ?? "",
+        addressStreet: settings?.addressStreet ?? "",
+        addressNumber: settings?.addressNumber ?? "",
+        addressDistrict: settings?.addressDistrict ?? "",
+        addressCity: settings?.addressCity ?? "",
+        addressState: settings?.addressState ?? "",
+        addressZip: formatZip(settings?.addressZip ?? ""),
         pixKey: settings?.pixKey ?? "",
         shopWhatsapp: settings?.shopWhatsapp ? formatPhone(settings.shopWhatsapp) : "",
         openMin: settings?.openMin ?? 480,

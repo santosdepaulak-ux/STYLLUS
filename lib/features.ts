@@ -11,6 +11,7 @@ export type FeatureSet = {
   shop: boolean;
   loyalty: boolean;
   plans: boolean;
+  home: boolean;
 };
 
 const DEFAULTS: FeatureSet = {
@@ -22,6 +23,7 @@ const DEFAULTS: FeatureSet = {
   shop: false,
   loyalty: false,
   plans: false,
+  home: true,
 };
 
 function asMode(value: string): SystemMode {
@@ -38,6 +40,7 @@ export function resolveFeatures(row: {
   featureShop: boolean;
   loyaltyEnabled?: boolean;
   plansEnabled?: boolean;
+  featureHome?: boolean;
 } | null): FeatureSet {
   if (!row) return DEFAULTS;
   const mode = asMode(row.systemMode);
@@ -53,6 +56,7 @@ export function resolveFeatures(row: {
       catalog: false,
       profile: false,
       requests: true,
+      home: false,
       ...extras,
     };
   }
@@ -63,6 +67,7 @@ export function resolveFeatures(row: {
       catalog: row.featureCatalog,
       profile: row.featureProfile,
       requests: row.featureRequests,
+      home: row.featureHome ?? true,
       ...extras,
     };
   }

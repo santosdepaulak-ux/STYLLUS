@@ -7,5 +7,5 @@ export default async function HomePage() {
   if (!session?.user) redirect("/entrar");
   if (session.user.role === "ADMIN") redirect("/admin/agenda");
   const features = await getFeatures();
-  redirect(features.profile ? "/perfil" : "/agendar");
+  redirect(features.home ? "/inicio" : features.profile ? "/perfil" : "/agendar");
 }

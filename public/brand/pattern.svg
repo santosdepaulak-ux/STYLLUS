@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(14 14) rotate(-20 16 16)">
+    <circle cx="8" cy="26" r="5"/>
+    <circle cx="24" cy="26" r="5"/>
+    <path d="M11 22 L26 2"/>
+    <path d="M21 22 L6 2"/>
+  </g>
+  <g transform="translate(92 10) rotate(25 20 8)">
+    <rect x="0" y="0" width="40" height="9" rx="2"/>
+    <path d="M4 9v7M9 9v7M14 9v7M19 9v7M24 9v7M29 9v7M34 9v7"/>
+  </g>
+  <g transform="translate(40 78)">
+    <rect x="0" y="6" width="14" height="40" rx="5"/>
+    <path d="M3 4h8M3 48h8"/>
+    <path d="M1 16 L13 10M1 26 L13 20M1 36 L13 30M1 44 L13 38"/>
+  </g>
+  <g transform="translate(96 88) rotate(-30 22 10)">
+    <path d="M0 10 Q2 2 14 2 L44 2 L44 10 Z"/>
+    <path d="M44 6 L58 6"/>
+    <circle cx="44" cy="6" r="2"/>
+  </g>
+  <g transform="translate(118 50)">
+    <path d="M8 0 C3 6 3 12 8 16 C13 12 13 6 8 0 Z"/>
+    <path d="M8 16 L8 26"/>
+  </g>
+  <g transform="translate(10 120) rotate(15 18 10)">
+    <rect x="0" y="4" width="26" height="12" rx="4"/>
+    <path d="M26 7 L34 7 M26 13 L34 13"/>
+    <path d="M6 4 L6 16"/>
+  </g>
+</svg>

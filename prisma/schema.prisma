@@ -58,6 +58,7 @@ model Service {
   priceCents   Int
   durationMin  Int           @default(60)
   description  String
+  icon         String        @default("")
   active       Boolean       @default(true)
   sortOrder    Int
   appointments Appointment[]
@@ -130,6 +131,14 @@ model Setting {
   loyaltyExpiryDays Int     @default(0)
   loyaltyCountPlan  Boolean @default(false)
   plansEnabled      Boolean @default(false)
+  featureHome       Boolean @default(true)
+  instagramUrl      String  @default("")
+  addressStreet     String  @default("")
+  addressNumber     String  @default("")
+  addressDistrict   String  @default("")
+  addressCity       String  @default("")
+  addressState      String  @default("")
+  addressZip        String  @default("")
 }
 
 model Expense {

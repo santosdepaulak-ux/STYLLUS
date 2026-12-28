@@ -7,6 +7,7 @@ import {
   BadgeDollarSign,
   CalendarDays,
   CalendarRange,
+  House,
   Crown,
   Inbox,
   LayoutGrid,
@@ -32,6 +33,7 @@ const MOBILE_MAX = 5;
 
 function clientLinks(features: FeatureSet): NavLink[] {
   return [
+    ...(features.home ? [{ href: "/inicio", label: "Início", icon: House, primary: true }] : []),
     ...(features.profile ? [{ href: "/perfil", label: "Perfil", icon: UserRound, primary: true }] : []),
     { href: "/agendar", label: "Agendar", icon: CalendarDays, primary: true },
     ...(features.catalog ? [{ href: "/cortes", label: "Cortes", icon: Scissors, primary: true }] : []),
@@ -64,6 +66,7 @@ const DEFAULT_FEATURES: FeatureSet = {
   shop: false,
   loyalty: false,
   plans: false,
+  home: true,
 };
 
 function isActive(pathname: string, href: string) {

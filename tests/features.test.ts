@@ -19,6 +19,7 @@ describe("system modes", () => {
       profile: true,
       requests: true,
       shop: true,
+      home: true,
     });
   });
 
@@ -29,16 +30,18 @@ describe("system modes", () => {
       profile: false,
       requests: true,
       shop: false,
+      home: false,
     });
   });
 
   it("uses the custom switches", () => {
-    expect(resolveFeatures({ ...base, systemMode: "CUSTOM" })).toMatchObject({
+    expect(resolveFeatures({ ...base, systemMode: "CUSTOM", featureHome: false })).toMatchObject({
       services: true,
       catalog: false,
       profile: false,
       requests: false,
       shop: true,
+      home: false,
     });
   });
 });
