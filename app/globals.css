@@ -95,7 +95,7 @@ h3,
 }
 
 .animate-rise {
-  animation: rise 200ms ease-out both;
+  animation: rise 200ms ease-out backwards;
 }
 
 .auth-screen {

@@ -309,7 +309,7 @@ export function AgendaBoard({
         </div>
       )}
 
-      {selected?.appointment && (
+      {selected?.appointment && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60" role="dialog" aria-modal="true" aria-label="Detalhes do agendamento">
           <div className="h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-5">
             <h2 className="text-3xl">{selected.appointment.clientName}</h2>
@@ -393,7 +393,8 @@ export function AgendaBoard({
               <Button type="button" variant="ghost" onClick={() => setSelected(null)}>Fechar</Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {canceling && typeof document !== "undefined" && createPortal(
@@ -443,7 +444,7 @@ export function AgendaBoard({
         document.body,
       )}
 
-      {creating && (
+      {creating && typeof document !== "undefined" && createPortal(
         <NewAppointmentModal
           dateISO={dateISO}
           services={services}
@@ -454,7 +455,8 @@ export function AgendaBoard({
             setCreating(false);
             router.refresh();
           }}
-        />
+        />,
+        document.body,
       )}
     </div>
   );
