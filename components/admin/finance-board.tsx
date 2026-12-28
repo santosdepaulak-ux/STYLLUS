@@ -103,7 +103,7 @@ export function FinanceBoard(props: {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Serviços" value={formatBRL(summary.servicesCents)} hint={<p className="text-xs text-muted">{props.doneCount} atendimentos concluídos</p>} />
+        <Stat label="Serviços" value={formatBRL(summary.servicesCents)} hint={<p className="text-xs text-muted">{props.doneCount} atendimentos pagos</p>} />
         <Stat label="Loja" value={formatBRL(summary.shopCents)} hint={<p className="text-xs text-muted">Vendas com pagamento confirmado</p>} />
         <Stat label="Planos" value={formatBRL(summary.plansCents)} hint={<p className="text-xs text-muted">{props.planVisits} atendimentos pelo plano</p>} />
       </div>
@@ -136,7 +136,7 @@ export function FinanceBoard(props: {
       <section className="space-y-2 rounded-xl border border-line bg-surface p-4">
         <h2 className="text-2xl">Serviços mais feitos</h2>
         {props.topServices.length === 0 ? (
-          <p className="text-sm text-muted">Nenhum atendimento concluído neste mês.</p>
+          <p className="text-sm text-muted">Nenhum atendimento pago neste mês.</p>
         ) : (
           <ul className="space-y-2">
             {props.topServices.map((item) => (

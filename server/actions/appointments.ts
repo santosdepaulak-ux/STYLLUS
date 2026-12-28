@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { acceptBooking, cancelBooking, createBooking, rescheduleBooking } from "@/lib/booking";
 import { getDayAvailability, getRangeAvailability, nextOpenDates } from "@/lib/availability";
-import { monthBounds } from "@/lib/datetime";
+import { canMarkAttendance } from "@/lib/attendance";
+import { monthBounds, toISODate } from "@/lib/datetime";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/session";
 import { getFeatures } from "@/lib/features";
@@ -220,6 +221,9 @@ export async function adminUpdateStatusAction(
   if (appointment.status === "PENDING" && status !== "CANCELED") {
     return { ok: false, error: "Aceite o pedido antes de alterar o status." };
   }
+  if (status !== "CANCELED" && !canMarkAttendance(appointment.status, toISODate(appointment.date), appointment.startMin)) {
+    return { ok: false, error: "PAGO e FALTA só podem ser marcados depois que o horário começar." };
+  }
 
   if (status === "CANCELED") {
     const parsedReason = reason === undefined ? undefined : cancelReasonSchema.safeParse(reason);
@@ -242,6 +246,16 @@ export async function adminUpdateStatusAction(
     });
     if (before && !before.rewardReady) {
       const after = await getLoyaltyForUser(appointment.userId);
+      if (after && !after.rewardReady && after.stamps > before.stamps) {
+        await prisma.notification.create({
+          data: {
+            userId: appointment.userId,
+            title: "Novo ponto no cartão fidelidade",
+            body: `Seu atendimento foi confirmado. Cartão: ${after.stamps} de ${after.goal}.`,
+            href: "/perfil",
+          },
+        });
+      }
       if (after?.rewardReady) {
         await prisma.notification.create({
           data: {
@@ -256,7 +270,9 @@ export async function adminUpdateStatusAction(
   }
 
   revalidatePath("/admin/agenda");
-    revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/clientes");
+  revalidatePath("/admin/financas");
   revalidatePath("/perfil");
   revalidatePath("/agendar");
   return { ok: true, data: undefined };

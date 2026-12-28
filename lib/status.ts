@@ -3,9 +3,9 @@ import type { AppointmentStatus } from "@prisma/client";
 export const STATUS_LABEL: Record<AppointmentStatus, string> = {
   PENDING: "Aguardando",
   SCHEDULED: "Agendado",
-  DONE: "Concluído",
+  DONE: "Pago",
   CANCELED: "Cancelado",
-  NO_SHOW: "Não compareceu",
+  NO_SHOW: "Falta",
 };
 
 export function statusLabel(status: AppointmentStatus): string {

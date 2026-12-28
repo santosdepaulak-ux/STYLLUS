@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AttendanceReminder } from "@/components/admin/attendance-reminder";
 import { AppShell } from "@/components/layout/app-shell";
 import { getFeatures } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ]);
   return (
     <AppShell role="ADMIN" pendingCount={pendingCount} features={features}>
+      <AttendanceReminder />
       {children}
     </AppShell>
   );

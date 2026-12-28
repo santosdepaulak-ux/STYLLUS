@@ -17,6 +17,8 @@ import { formatMinutes, formatShortDate, todayISO, addDaysISO } from "@/lib/date
 import { appointmentPrice, formatBRL } from "@/lib/money";
 import { formatPhone, telHref, whatsappHref } from "@/lib/phone";
 import { adminSlotState, SLOT_BORDER, SLOT_LABEL } from "@/lib/slot-state";
+import { canMarkAttendance } from "@/lib/attendance";
+import { ATTENDANCE_CHANGED_EVENT } from "@/components/admin/attendance-reminder";
 import {
   adminAcceptAppointmentAction,
   adminCreateAppointmentAction,
@@ -130,7 +132,7 @@ export function AgendaBoard({
       </div>
 
       <p className="text-sm text-muted">
-        {kpis.scheduled} agendados · {kpis.done} concluídos · {formatBRL(kpis.expectedCents)} previstos
+        {kpis.scheduled} agendados · {kpis.done} pagos · {formatBRL(kpis.expectedCents)} previstos
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -189,9 +191,9 @@ export function AgendaBoard({
           <option value="livre">Livres</option>
           <option value="PENDING">Aguardando</option>
           <option value="SCHEDULED">Agendado</option>
-          <option value="DONE">Concluído</option>
+          <option value="DONE">Pago</option>
           <option value="CANCELED">Cancelado</option>
-          <option value="NO_SHOW">Não compareceu</option>
+          <option value="NO_SHOW">Falta</option>
         </select>
         <Button type="button" variant={view === "lista" ? "primary" : "outline"} onClick={() => setView("lista")}>Lista</Button>
         <Button type="button" variant={view === "semana" ? "primary" : "outline"} onClick={() => setView("semana")}>Semana</Button>
@@ -247,9 +249,16 @@ export function AgendaBoard({
                       Aceitar
                     </Button>
                   )}
-                  <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(row.appointment); }}>
-                    Desmarcar
-                  </Button>
+                  {row.appointment.status === "SCHEDULED" && canMarkAttendance(row.appointment.status, row.appointment.dateISO, row.appointment.startMin) ? (
+                    <>
+                      <Button type="button" variant="success" onClick={() => void updateStatus(row.appointment!.id, "DONE")}>PAGO</Button>
+                      <Button type="button" variant="outline" className="border-red text-red" onClick={() => void updateStatus(row.appointment!.id, "NO_SHOW")}>FALTA</Button>
+                    </>
+                  ) : (
+                    <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(row.appointment); }}>
+                      Desmarcar
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <Button
@@ -336,9 +345,31 @@ export function AgendaBoard({
                   Aceitar pedido
                 </Button>
               )}
-              <Button type="button" variant="success" onClick={() => void updateStatus(selected.appointment!.id, "DONE")}>Marcar como concluído</Button>
+              {canMarkAttendance(selected.appointment.status, selected.appointment.dateISO, selected.appointment.startMin) ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant={selected.appointment.status === "DONE" ? "success" : "outline"}
+                    className={selected.appointment.status === "DONE" ? undefined : "border-success text-success"}
+                    aria-pressed={selected.appointment.status === "DONE"}
+                    onClick={() => void updateStatus(selected.appointment!.id, "DONE")}
+                  >
+                    PAGO
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={selected.appointment.status === "NO_SHOW" ? "danger" : "outline"}
+                    className={selected.appointment.status === "NO_SHOW" ? undefined : "border-red text-red"}
+                    aria-pressed={selected.appointment.status === "NO_SHOW"}
+                    onClick={() => void updateStatus(selected.appointment!.id, "NO_SHOW")}
+                  >
+                    FALTA
+                  </Button>
+                </div>
+              ) : selected.appointment.status === "SCHEDULED" ? (
+                <p className="text-sm text-muted">PAGO e FALTA aparecem aqui quando o horário começar.</p>
+              ) : null}
               <Button type="button" variant="danger" onClick={() => { setCancelReason(""); setCancelError(""); setCanceling(selected.appointment); }}>Cancelar</Button>
-              <Button type="button" variant="outline" onClick={() => void updateStatus(selected.appointment!.id, "NO_SHOW")}>Não compareceu</Button>
               <Button
                 type="button"
                 variant="outline"
@@ -398,6 +429,7 @@ export function AgendaBoard({
                     return;
                   }
                   setMessage("Horário desmarcado.");
+                  window.dispatchEvent(new Event(ATTENDANCE_CHANGED_EVENT));
                   setCanceling(null);
                   setSelected(null);
                   router.refresh();
@@ -429,7 +461,8 @@ export function AgendaBoard({
 
   async function updateStatus(id: string, status: "DONE" | "CANCELED" | "NO_SHOW") {
     const result = await adminUpdateStatusAction(id, status);
-    setMessage(result.ok ? "Status atualizado." : result.error);
+    setMessage(result.ok ? (status === "DONE" ? "Marcado como PAGO." : status === "NO_SHOW" ? "Marcado como FALTA." : "Status atualizado.") : result.error);
+    if (result.ok) window.dispatchEvent(new Event(ATTENDANCE_CHANGED_EVENT));
     setSelected(null);
     router.refresh();
   }
