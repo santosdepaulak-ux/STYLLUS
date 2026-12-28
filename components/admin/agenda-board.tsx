@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/badge";
 import { formatMinutes, formatShortDate, todayISO, addDaysISO } from "@/lib/datetime";
-import { formatBRL } from "@/lib/money";
+import { appointmentPrice, formatBRL } from "@/lib/money";
 import { formatPhone, telHref, whatsappHref } from "@/lib/phone";
 import { adminSlotState, SLOT_BORDER, SLOT_LABEL } from "@/lib/slot-state";
 import {
@@ -35,6 +35,7 @@ type Row = {
     status: AppointmentStatus;
     note: string | null;
     priceCents: number;
+    fromPlan?: boolean;
     createdAt: string;
     dateISO: string;
     startMin: number;
@@ -225,7 +226,7 @@ export function AgendaBoard({
                 <span className="font-display text-2xl text-blue">{formatMinutes(row.startMin)}</span>
                 {row.appointment ? (
                   <span className="mt-1 block text-sm">
-                    {row.appointment.clientName} · {row.appointment.serviceName} · {formatBRL(row.appointment.priceCents)}
+                    {row.appointment.clientName} · {row.appointment.serviceName} · {appointmentPrice(row.appointment.priceCents, row.appointment.fromPlan)}
                   </span>
                 ) : (
                   <span className="mt-1 block text-sm text-muted">{row.blocked ? "Bloqueado" : dayOff ? "Folga" : "Livre"}</span>
@@ -316,7 +317,7 @@ export function AgendaBoard({
             </a>
             <dl className="mt-4 space-y-2 text-sm">
               <div><dt className="text-muted">Serviço</dt><dd>{selected.appointment.serviceName}</dd></div>
-              <div><dt className="text-muted">Valor</dt><dd>{formatBRL(selected.appointment.priceCents)}</dd></div>
+              <div><dt className="text-muted">Valor</dt><dd>{appointmentPrice(selected.appointment.priceCents, selected.appointment.fromPlan)}</dd></div>
               <div><dt className="text-muted">Data e hora</dt><dd>{formatShortDate(selected.appointment.dateISO)} · {formatMinutes(selected.appointment.startMin)}</dd></div>
               <div><dt className="text-muted">Observação</dt><dd>{selected.appointment.note || "Sem observação"}</dd></div>
               <div><dt className="text-muted">Reservado em</dt><dd>{new Date(selected.appointment.createdAt).toLocaleString("pt-BR")}</dd></div>

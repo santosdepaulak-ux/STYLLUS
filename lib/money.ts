@@ -17,6 +17,10 @@ export function parseBRLToCents(value: string): number | null {
   return Math.round(amount * 100);
 }
 
+export function appointmentPrice(cents: number, fromPlan?: boolean): string {
+  return fromPlan ? "Plano" : formatBRL(cents);
+}
+
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;

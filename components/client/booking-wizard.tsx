@@ -36,6 +36,9 @@ type WizardProps = {
   chooseService: boolean;
   requireApproval: boolean;
   homeHref: string;
+  shopWhatsapp: string;
+  plan?: { name: string; serviceIds: string[]; remaining: number | null } | null;
+  afterSuccess?: React.ReactNode;
 };
 
 const FULL_STEPS = ["Dia", "Horário", "Serviço", "Confirmar"];
@@ -51,6 +54,9 @@ export function BookingWizard({
   chooseService,
   requireApproval,
   homeHref,
+  shopWhatsapp,
+  plan = null,
+  afterSuccess = null,
 }: WizardProps) {
   const router = useRouter();
   const today = todayISO();
@@ -70,6 +76,9 @@ export function BookingWizard({
 
   const steps = chooseService ? FULL_STEPS : SIMPLE_STEPS;
   const confirmStep = chooseService ? 3 : 2;
+  const coveredByPlan = (id: string) =>
+    Boolean(plan && (plan.serviceIds.length === 0 || plan.serviceIds.includes(id)) && (plan.remaining === null || plan.remaining > 0));
+  const priceLabel = (service: ServiceOption) => (coveredByPlan(service.id) ? "Plano" : formatBRL(service.priceCents));
   const selectedService = chooseService
     ? services.find((service) => service.id === serviceId) ?? null
     : services[0] ?? null;
@@ -156,7 +165,6 @@ export function BookingWizard({
       clientName,
     });
     const message = `Olá! Enviei um pedido de horário na STYLLUS BARBEARIA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}. Aguardo a confirmação.`;
-    const shop = process.env.NEXT_PUBLIC_SHOP_WHATSAPP ?? "5544999990001";
 
     return (
       <section className="animate-rise space-y-5">
@@ -175,7 +183,7 @@ export function BookingWizard({
           {chooseService && (
             <>
               <p>{selectedService.name}</p>
-              <p>{formatBRL(selectedService.priceCents)}</p>
+              <p>{coveredByPlan(selectedService.id) ? `Pago pelo plano ${plan?.name}` : formatBRL(selectedService.priceCents)}</p>
             </>
           )}
         </div>
@@ -195,7 +203,7 @@ export function BookingWizard({
             Adicionar ao calendário
           </Button>
           <Button asChild variant="outline">
-            <a href={whatsappHref(shop, message)} target="_blank" rel="noreferrer">
+            <a href={whatsappHref(shopWhatsapp, message)} target="_blank" rel="noreferrer">
               Avisar no WhatsApp
             </a>
           </Button>
@@ -220,6 +228,7 @@ export function BookingWizard({
             </Button>
           )}
         </div>
+        {afterSuccess}
       </section>
     );
   }
@@ -335,7 +344,7 @@ export function BookingWizard({
       {step === 1 && day && (
         <div className="space-y-3">
           <p className="text-sm text-muted">
-            13 horários · {day.slots.filter((slot) => slot.available).length} disponíveis
+            {day.slots.length} horários · {day.slots.filter((slot) => slot.available).length} disponíveis
           </p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {day.slots.map((slot) => {
@@ -386,7 +395,8 @@ export function BookingWizard({
                       {!fits && <p className="mt-1 text-xs text-danger">Não cabe neste horário.</p>}
                     </div>
                     <div className="text-right">
-                      <p className="font-display text-3xl text-blue">{formatBRL(service.priceCents)}</p>
+                      <p className="font-display text-3xl text-blue">{priceLabel(service)}</p>
+                      {coveredByPlan(service.id) && <p className="text-xs text-success">Incluído no plano</p>}
                       {selected && <Check className="ml-auto h-5 w-5 text-blue" aria-hidden />}
                     </div>
                   </div>
@@ -405,7 +415,7 @@ export function BookingWizard({
           {chooseService && (
             <>
               <p>{selectedService.name}</p>
-              <p>{formatBRL(selectedService.priceCents)}</p>
+              <p>{coveredByPlan(selectedService.id) ? `Pago pelo plano ${plan?.name}` : formatBRL(selectedService.priceCents)}</p>
               <p className="text-sm text-muted">Duração: {formatDuration(selectedService.durationMin)}</p>
             </>
           )}

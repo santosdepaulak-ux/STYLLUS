@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { generateDaySlots, isClosedWeekday, OCCUPYING_STATUSES, slotKey } from "@/lib/slots";
 import { weekdayOfISO } from "@/lib/datetime";
 import { notifyAdminsOfRequest, notifyClientOfDecision } from "@/lib/notifications";
+import { splitIds } from "@/lib/plan-rules";
 
 export const SLOT_TAKEN_MESSAGE = "Esse horário acabou de ser reservado, escolha outro";
 
@@ -51,7 +52,7 @@ export async function assertSlotBookable(dateISO: string, startMin: number, now:
 export async function createBooking(
   input: BookInput,
   now: Date = new Date(),
-  options?: { confirmed?: boolean },
+  options?: { confirmed?: boolean; subscriptionId?: string | null },
 ) {
   const check = await assertSlotBookable(input.dateISO, input.startMin, now);
   if (!check.ok) return check;
@@ -82,7 +83,8 @@ export async function createBooking(
           date: day,
           startMin: input.startMin,
           endMin: input.startMin + service.durationMin,
-          priceCents: service.priceCents,
+          priceCents: options?.subscriptionId ? 0 : service.priceCents,
+          subscriptionId: options?.subscriptionId ?? null,
           status: options?.confirmed ? "SCHEDULED" : "PENDING",
           note: input.note?.trim() ? input.note.trim() : null,
           slotKey: key,
@@ -199,7 +201,7 @@ export async function rescheduleBooking(options: {
   const now = options.now ?? new Date();
   const appointment = await prisma.appointment.findUnique({
     where: { id: options.appointmentId },
-    include: { service: true },
+    include: { service: true, subscription: true },
   });
   if (!appointment) {
     return { ok: false as const, error: "Agendamento não encontrado." };
@@ -240,6 +242,11 @@ export async function rescheduleBooking(options: {
   const day = dateOnly(options.dateISO);
   const key = slotKey(options.dateISO, options.startMin);
   const endMin = options.startMin + service.durationMin;
+  const keepsPlan = Boolean(
+    appointment.subscription &&
+      (splitIds(appointment.subscription.serviceIds).length === 0 ||
+        splitIds(appointment.subscription.serviceIds).includes(service.id)),
+  );
 
   try {
     const updated = await prisma.$transaction(async (tx) => {
@@ -253,7 +260,8 @@ export async function rescheduleBooking(options: {
           startMin: options.startMin,
           endMin: options.startMin + service.durationMin,
           serviceId: service.id,
-          priceCents: service.priceCents,
+          priceCents: keepsPlan ? 0 : service.priceCents,
+          subscriptionId: keepsPlan ? appointment.subscriptionId : null,
           slotKey: key,
         },
         include: { service: true, user: true },

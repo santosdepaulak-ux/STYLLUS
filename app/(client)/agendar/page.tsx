@@ -1,13 +1,20 @@
 import { redirect } from "next/navigation";
 import { AgendaLogout } from "@/components/client/agenda-logout";
 import { BookingWizard } from "@/components/client/booking-wizard";
+import { LoyaltyCard } from "@/components/client/loyalty-card";
+import { PlanStatus } from "@/components/client/plan-status";
+import { ReminderOptIn } from "@/components/client/reminder-opt-in";
 import { RequestStatusBanner } from "@/components/client/request-status";
 import { todayISO, toISODate } from "@/lib/datetime";
+import { getFeatures } from "@/lib/features";
+import { getLoyaltyForUser } from "@/lib/loyalty";
+import { getClientPlan } from "@/lib/plans";
 import { prisma } from "@/lib/prisma";
+import { vapidPublicKey } from "@/lib/push";
 import { pickRequestStatus } from "@/lib/request-status";
 import { requireUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
-import { getFeatures } from "@/lib/features";
+import { getShopWhatsapp } from "@/lib/shop-contact";
 
 export default async function BookPage({
   searchParams,
@@ -19,7 +26,7 @@ export default async function BookPage({
   if (user.role === "ADMIN") redirect("/admin/pedidos");
   const params = await searchParams;
   const features = await getFeatures();
-  const [services, settings, appointments] = await Promise.all([
+  const [services, settings, appointments, shopWhatsapp, plan, loyalty] = await Promise.all([
     prisma.service.findMany({
       where: { active: true },
       orderBy: { sortOrder: "asc" },
@@ -32,6 +39,9 @@ export default async function BookPage({
           include: { service: true },
           orderBy: [{ date: "asc" }, { startMin: "asc" }],
         }),
+    getShopWhatsapp(),
+    features.plans ? getClientPlan(user.id) : Promise.resolve(null),
+    features.loyalty && !features.profile ? getLoyaltyForUser(user.id) : Promise.resolve(null),
   ]);
 
   let note = params.obs ?? "";
@@ -55,6 +65,7 @@ export default async function BookPage({
         })),
         todayISO(),
       );
+  const reminders = <ReminderOptIn publicKey={vapidPublicKey()} />;
 
   return (
     <div className="space-y-5">
@@ -64,6 +75,9 @@ export default async function BookPage({
         </div>
       )}
       {requestStatus && <RequestStatusBanner status={requestStatus} />}
+      {!features.profile && features.plans && <PlanStatus plan={plan} />}
+      {loyalty && <LoyaltyCard progress={loyalty} />}
+      {!features.profile && reminders}
       <BookingWizard
         clientName={user.name}
         clientPhone={user.phone}
@@ -73,6 +87,9 @@ export default async function BookPage({
         chooseService={features.services}
         requireApproval={features.requests}
         homeHref={features.profile ? "/perfil" : "/agendar"}
+        shopWhatsapp={shopWhatsapp}
+        plan={plan?.active ? { name: plan.planName, serviceIds: plan.serviceIds, remaining: plan.remaining } : null}
+        afterSuccess={features.profile ? reminders : null}
         services={services.map((service) => ({
           id: service.id,
           name: service.name,

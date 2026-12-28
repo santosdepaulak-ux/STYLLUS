@@ -33,7 +33,7 @@ export function ShopBoard({ products }: { products: AdminProduct[] }) {
     <div className="space-y-4 animate-rise">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-4xl">Loja</h1>
+          <h2 className="text-4xl">Produtos</h2>
           <p className="text-sm text-muted">Cadastre produtos com foto, valor, descrição e estoque.</p>
         </div>
         <Button type="button" className="shrink-0 whitespace-nowrap" onClick={() => setEditing("new")}>Novo produto</Button>

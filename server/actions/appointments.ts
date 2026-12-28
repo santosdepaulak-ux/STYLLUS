@@ -8,6 +8,8 @@ import { monthBounds } from "@/lib/datetime";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/session";
 import { getFeatures } from "@/lib/features";
+import { getLoyaltyForUser } from "@/lib/loyalty";
+import { findCoveringSubscription } from "@/lib/plans";
 import type { ActionResult } from "@/lib/utils";
 import { normalizePhone } from "@/lib/phone";
 import bcrypt from "bcryptjs";
@@ -90,13 +92,14 @@ export async function bookAppointmentAction(input: unknown): Promise<ActionResul
     return { ok: true, data: { id: moved.appointment.id } };
   }
 
+  const covering = await findCoveringSubscription(user.id, serviceId);
   const created = await createBooking({
     userId: user.id,
     serviceId,
     dateISO: parsed.data.dateISO,
     startMin: parsed.data.startMin,
     note: parsed.data.note,
-  }, undefined, { confirmed: !features.requests });
+  }, undefined, { confirmed: !features.requests, subscriptionId: covering?.id ?? null });
   if (!created.ok) return created;
 
   revalidatePath("/perfil");
@@ -188,13 +191,14 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
     }
   }
 
+  const covering = await findCoveringSubscription(userId, parsed.data.serviceId);
   const created = await createBooking({
     userId,
     serviceId: parsed.data.serviceId,
     dateISO: parsed.data.dateISO,
     startMin: parsed.data.startMin,
     note: parsed.data.note,
-  }, undefined, { confirmed: true });
+  }, undefined, { confirmed: true, subscriptionId: covering?.id ?? null });
   if (!created.ok) return created;
   revalidatePath("/admin/agenda");
     revalidatePath("/admin/pedidos");
@@ -228,6 +232,7 @@ export async function adminUpdateStatusAction(
     });
     if (!result.ok) return result;
   } else {
+    const before = status === "DONE" ? await getLoyaltyForUser(appointment.userId) : null;
     await prisma.appointment.update({
       where: { id: appointmentId },
       data: {
@@ -235,6 +240,19 @@ export async function adminUpdateStatusAction(
         slotKey: status === "NO_SHOW" ? null : appointment.slotKey,
       },
     });
+    if (before && !before.rewardReady) {
+      const after = await getLoyaltyForUser(appointment.userId);
+      if (after?.rewardReady) {
+        await prisma.notification.create({
+          data: {
+            userId: appointment.userId,
+            title: "Cartão fidelidade completo",
+            body: `Você ganhou: ${after.reward}. Mostre esta mensagem na barbearia.`,
+            href: "/agendar",
+          },
+        });
+      }
+    }
   }
 
   revalidatePath("/admin/agenda");

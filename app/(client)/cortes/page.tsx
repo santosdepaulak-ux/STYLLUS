@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CutsBrowser } from "@/components/client/cuts-browser";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFeatures } from "@/lib/features";
+import { getShopWhatsapp } from "@/lib/shop-contact";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
@@ -12,6 +13,7 @@ export default async function CutsPage() {
   if (user.role === "ADMIN") redirect("/admin/cortes");
   const features = await getFeatures();
   if (!features.catalog) redirect(features.profile ? "/perfil" : "/agendar");
+  const shopWhatsapp = await getShopWhatsapp();
   const cuts = await prisma.haircut.findMany({
     where: { active: true },
     orderBy: { sortOrder: "asc" },
@@ -20,6 +22,7 @@ export default async function CutsPage() {
   return (
     <Suspense fallback={<Skeleton className="h-64 w-full" />}>
       <CutsBrowser
+        shopWhatsapp={shopWhatsapp}
         cuts={cuts.map((cut) => ({
           id: cut.id,
           name: cut.name,

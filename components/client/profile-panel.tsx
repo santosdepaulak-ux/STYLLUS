@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/ui/badge";
 import { PhoneField } from "@/components/auth/phone-field";
 import { formatLongDate, formatMinutes, formatShortDate } from "@/lib/datetime";
-import { formatBRL } from "@/lib/money";
+import { appointmentPrice, formatBRL } from "@/lib/money";
 import { formatPhone, maskPhoneInput } from "@/lib/phone";
 import { logoutAction } from "@/server/actions/auth";
 import { cancelAppointmentAction } from "@/server/actions/appointments";
@@ -22,6 +22,7 @@ type HistoryItem = {
   startMin: number;
   serviceName: string;
   priceCents: number;
+  fromPlan?: boolean;
   status: AppointmentStatus;
   cancelReason?: string | null;
 };
@@ -32,6 +33,7 @@ type Upcoming = {
   startMin: number;
   serviceName: string;
   priceCents: number;
+  fromPlan?: boolean;
   status?: "PENDING" | "SCHEDULED";
 };
 
@@ -45,6 +47,7 @@ export function ProfilePanel({
   history,
   historyTotal,
   pending = false,
+  extras = null,
 }: {
   mode?: "client" | "admin";
   name: string;
@@ -55,6 +58,7 @@ export function ProfilePanel({
   history: HistoryItem[];
   historyTotal: number;
   pending?: boolean;
+  extras?: React.ReactNode;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(history);
@@ -108,7 +112,7 @@ export function ProfilePanel({
           <h2 className="mt-1 text-3xl">{formatLongDate(nextAppointment.dateISO)}</h2>
           <p className="text-blue">{formatMinutes(nextAppointment.startMin)}</p>
           <p>{nextAppointment.serviceName}</p>
-          <p>{formatBRL(nextAppointment.priceCents)}</p>
+          <p>{appointmentPrice(nextAppointment.priceCents, nextAppointment.fromPlan)}</p>
           {pending && <p className="mt-2 text-sm text-muted">Aguardando a barbearia aceitar este pedido.</p>}
           <div className="mt-4 flex gap-2">
             {!pending && (
@@ -130,13 +134,15 @@ export function ProfilePanel({
         </section>
       ))}
 
+      {extras}
+
       {mode === "client" && upcoming.length > 1 && (
         <section className="space-y-2">
           <h2 className="text-2xl">Próximos horários</h2>
           {upcoming.slice(1).map((item) => (
             <div key={item.id} className="rounded-xl border border-line bg-surface p-3">
               <p>{formatShortDate(item.dateISO)} · {formatMinutes(item.startMin)}</p>
-              <p className="text-sm text-muted">{item.serviceName} · {formatBRL(item.priceCents)}</p>
+              <p className="text-sm text-muted">{item.serviceName} · {appointmentPrice(item.priceCents, item.fromPlan)}</p>
             </div>
           ))}
         </section>
@@ -153,7 +159,7 @@ export function ProfilePanel({
               <li key={item.id} className="flex items-center justify-between rounded-xl border border-line bg-surface p-3">
                 <div>
                   <p>{formatShortDate(item.dateISO)} · {formatMinutes(item.startMin)}</p>
-                  <p className="text-sm text-muted">{item.serviceName} · {formatBRL(item.priceCents)}</p>
+                  <p className="text-sm text-muted">{item.serviceName} · {appointmentPrice(item.priceCents, item.fromPlan)}</p>
                   {item.status === "CANCELED" && item.cancelReason ? (
                     <p className="mt-1 text-sm text-ink">Motivo: {item.cancelReason}</p>
                   ) : null}

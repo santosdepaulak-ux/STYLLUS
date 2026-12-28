@@ -35,6 +35,7 @@ export async function getAdminDay(isoDate: string) {
             status: appointment.status,
             note: appointment.note,
             priceCents: appointment.priceCents,
+            fromPlan: Boolean(appointment.subscriptionId),
             createdAt: appointment.createdAt.toISOString(),
             dateISO: toISODate(appointment.date),
             startMin: appointment.startMin,

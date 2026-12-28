@@ -9,6 +9,8 @@ export type FeatureSet = {
   profile: boolean;
   requests: boolean;
   shop: boolean;
+  loyalty: boolean;
+  plans: boolean;
 };
 
 const DEFAULTS: FeatureSet = {
@@ -18,6 +20,8 @@ const DEFAULTS: FeatureSet = {
   profile: true,
   requests: true,
   shop: false,
+  loyalty: false,
+  plans: false,
 };
 
 function asMode(value: string): SystemMode {
@@ -32,9 +36,16 @@ export function resolveFeatures(row: {
   featureProfile: boolean;
   featureRequests: boolean;
   featureShop: boolean;
+  loyaltyEnabled?: boolean;
+  plansEnabled?: boolean;
 } | null): FeatureSet {
   if (!row) return DEFAULTS;
   const mode = asMode(row.systemMode);
+  const extras = {
+    shop: row.featureShop,
+    loyalty: row.loyaltyEnabled ?? false,
+    plans: row.plansEnabled ?? false,
+  };
   if (mode === "SIMPLE") {
     return {
       mode,
@@ -42,7 +53,7 @@ export function resolveFeatures(row: {
       catalog: false,
       profile: false,
       requests: true,
-      shop: row.featureShop,
+      ...extras,
     };
   }
   if (mode === "CUSTOM") {
@@ -52,10 +63,10 @@ export function resolveFeatures(row: {
       catalog: row.featureCatalog,
       profile: row.featureProfile,
       requests: row.featureRequests,
-      shop: row.featureShop,
+      ...extras,
     };
   }
-  return { ...DEFAULTS, mode: "COMPLEX", shop: row.featureShop };
+  return { ...DEFAULTS, mode: "COMPLEX", ...extras };
 }
 
 export async function getFeatures(): Promise<FeatureSet> {

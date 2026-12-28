@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/money";
-import { whatsappHref } from "@/lib/phone";
 import { requireShopProduct } from "@/lib/shop";
-import { cardPurchaseMessage } from "@/lib/shop-message";
+import { buyProductAction } from "@/server/actions/shop-orders";
 
 export default async function BuyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const product = await requireShopProduct(id);
-  const shopWhatsApp = process.env.NEXT_PUBLIC_SHOP_WHATSAPP ?? "5544999990001";
-  const cardHref = whatsappHref(shopWhatsApp, cardPurchaseMessage(product.name));
 
   return (
     <div className="space-y-4 animate-rise">
@@ -27,9 +24,11 @@ export default async function BuyPage({ params }: { params: Promise<{ id: string
       </section>
       {product.stock > 0 ? (
         <div className="grid gap-3">
-          <Button asChild>
-            <a href={cardHref} target="_blank" rel="noreferrer">Cartão</a>
-          </Button>
+          <form action={buyProductAction}>
+            <input type="hidden" name="productId" value={product.id} />
+            <input type="hidden" name="method" value="CARD" />
+            <Button type="submit" className="w-full">Cartão</Button>
+          </form>
           <Button asChild variant="outline">
             <Link href={`/loja/${product.id}/pix`}>Pix</Link>
           </Button>

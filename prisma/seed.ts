@@ -158,13 +158,7 @@ async function main() {
 
   await prisma.setting.upsert({
     where: { id: 1 },
-    update: {
-      openMin: 480,
-      closeMin: 1260,
-      slotMin: 60,
-      closedWeekdays: "0",
-      cancelCutoffMin: 120,
-    },
+    update: {},
     create: {
       id: 1,
       openMin: 480,

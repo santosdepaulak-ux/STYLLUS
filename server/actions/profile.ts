@@ -90,6 +90,7 @@ export async function loadMoreHistoryAction(skip: number) {
       startMin: item.startMin,
       serviceName: item.service.name,
       priceCents: item.priceCents,
+      fromPlan: Boolean(item.subscriptionId),
       status: item.status,
       cancelReason: item.cancelReason,
     })),

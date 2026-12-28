@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { PaymentBadge, paymentMethodLabel } from "@/components/ui/payment-badge";
+import { formatShortDate, todayISO } from "@/lib/datetime";
 import { getFeatures } from "@/lib/features";
 import { formatBRL } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
-export default async function ShopPage() {
+export default async function ShopPage({ searchParams }: { searchParams: Promise<{ esgotado?: string }> }) {
+  const params = await searchParams;
   const user = await requireUser();
   if (!user) redirect("/entrar");
   if (user.role === "ADMIN") redirect("/admin/loja");
@@ -14,10 +17,17 @@ export default async function ShopPage() {
   const features = await getFeatures();
   if (!features.shop) redirect(features.profile ? "/perfil" : "/agendar");
 
-  const products = await prisma.product.findMany({
-    where: { active: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const [products, orders] = await Promise.all([
+    prisma.product.findMany({
+      where: { active: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.shopOrder.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    }),
+  ]);
 
   return (
     <div className="space-y-4 animate-rise">
@@ -25,6 +35,27 @@ export default async function ShopPage() {
         <h1 className="text-4xl">Loja</h1>
         <p className="text-sm text-muted">Produtos disponíveis na barbearia.</p>
       </div>
+      {params.esgotado && (
+        <p className="rounded-xl border border-red/40 bg-red/10 p-3 text-sm text-red" role="alert">Esse produto acabou de esgotar.</p>
+      )}
+      {orders.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-2xl">Minhas compras</h2>
+          <ul className="space-y-2">
+            {orders.map((order) => (
+              <li key={order.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+                <div>
+                  <p className="text-ink">{order.productName}</p>
+                  <p className="text-sm text-muted">
+                    {formatBRL(order.priceCents)} · {paymentMethodLabel(order.paymentMethod)} · {formatShortDate(todayISO(order.createdAt))}
+                  </p>
+                </div>
+                <PaymentBadge status={order.status} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {products.length === 0 ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">Nenhum produto disponível agora.</p>
       ) : (
