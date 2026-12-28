@@ -89,7 +89,7 @@ export function NotificationBell() {
         />
       )}
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-3 shadow-lg md:left-0 md:right-auto">
+        <div className="absolute right-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-3 shadow-lg md:fixed md:left-[17rem] md:right-auto md:top-5 md:mt-0">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-sm font-medium">Notificações</p>
             {unread > 0 && (
