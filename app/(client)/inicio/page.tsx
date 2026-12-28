@@ -11,6 +11,8 @@ import { requireUser } from "@/lib/session";
 const BUTTON =
   "group flex min-h-14 w-full items-center gap-3 rounded-xl bg-ink px-4 text-white shadow-[0_6px_18px_-10px_rgba(0,0,0,.6)] transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomeTabPage() {
   const user = await requireUser();
   if (!user) redirect("/entrar");

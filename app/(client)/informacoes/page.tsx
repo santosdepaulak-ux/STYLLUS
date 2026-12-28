@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 
 const WEEKDAY_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
+export const dynamic = "force-dynamic";
+
 export default async function ShopInfoPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const features = await getFeatures();
   if (!features.home) redirect(features.profile ? "/perfil" : "/agendar");
