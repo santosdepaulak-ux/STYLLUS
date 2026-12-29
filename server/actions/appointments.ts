@@ -171,6 +171,9 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
   }
 
   let userId = parsed.data.clientId;
+  if (userId && !(await prisma.user.findFirst({ where: { id: userId, role: "CLIENT" }, select: { id: true } }))) {
+    return { ok: false, error: "Cliente não encontrado." };
+  }
   if (!userId) {
     const phone = parsed.data.clientPhone ? normalizePhone(parsed.data.clientPhone) : null;
     if (!parsed.data.clientName || !phone || !parsed.data.clientPin) {

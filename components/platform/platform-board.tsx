@@ -85,7 +85,7 @@ export function PlatformBoard({ shops }: { shops: ShopRow[] }) {
         <div>
           <h1 className="text-5xl">Barbearias</h1>
           <p className="text-sm text-muted">
-            {shops.length} no total · {count("active")} ativas · {count("trial")} em teste · {count("expired") + count("suspended")} bloqueadas
+            Total: {shops.length} · Ativas: {count("active")} · Em teste: {count("trial")} · Bloqueadas: {count("expired") + count("suspended")}
           </p>
         </div>
         <Button variant="outline" onClick={async () => { await platformLogoutAction(); router.refresh(); }}>Sair</Button>
@@ -101,7 +101,7 @@ export function PlatformBoard({ shops }: { shops: ShopRow[] }) {
             <div className="space-y-1 text-sm text-muted">
               <p><a className="text-blue" href={`/${shop.slug}`} target="_blank" rel="noreferrer">/{shop.slug}</a> · {shop.owner}</p>
               <p>{shop.until ? `Acesso até ${shop.until}` : "Sem data de vencimento"}{shop.lastPaid ? ` · último pagamento em ${shop.lastPaid}` : ""}</p>
-              <p>{shop.clients} clientes · {shop.appointments} agendamentos</p>
+              <p>Clientes: {shop.clients} · Agendamentos: {shop.appointments}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="success" disabled={busy === shop.id} onClick={() => run(shop.id, "pay")}>Recebi a mensalidade (+30 dias)</Button>

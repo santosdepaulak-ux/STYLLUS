@@ -419,6 +419,7 @@ h3,
   font-size: calc(22px * var(--brand-scale, 1));
   line-height: 0.92;
   overflow-wrap: anywhere;
+  max-width: 100%;
   letter-spacing: 0.04em;
   color: #0a0a0a;
 }

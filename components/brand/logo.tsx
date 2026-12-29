@@ -6,6 +6,16 @@ import { cn } from "@/lib/utils";
 function lines(name: string): string[] {
   const words = name.trim().toUpperCase().split(/\s+/);
   if (words.length < 2) return words;
+  if (name.length > 22 && words.length >= 3) {
+    const target = Math.ceil(name.length / 3);
+    const out: string[] = [];
+    for (const word of words) {
+      const last = out.length - 1;
+      if (last >= 0 && (out[last].length + word.length + 1 <= target || out.length === 3)) out[last] += ` ${word}`;
+      else out.push(word);
+    }
+    return out;
+  }
   let best = 1;
   for (let i = 1; i < words.length; i += 1) {
     const gap = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length);
@@ -30,7 +40,7 @@ export function Logo({
   }
   const parts = lines(shop.name);
   const longest = Math.max(...parts.map((part) => part.length));
-  const scale = longest > 6 ? Math.max(6 / longest, 0.34) : 1;
+  const scale = longest > 5 ? Math.max(5.4 / longest, 0.42) : 1;
   return (
     <span
       role="img"

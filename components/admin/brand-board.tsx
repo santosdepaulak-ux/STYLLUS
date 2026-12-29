@@ -8,6 +8,15 @@ import { Label } from "@/components/ui/label";
 import { DEFAULT_BRAND_COLOR } from "@/lib/shop-path";
 import { saveBrandAction } from "@/server/actions/brand";
 
+const PALETTE = [
+  [DEFAULT_BRAND_COLOR, "Azul"],
+  ["#0a0a0a", "Preto"],
+  ["#b91c1c", "Vermelho"],
+  ["#15803d", "Verde"],
+  ["#a16207", "Dourado"],
+  ["#7e22ce", "Roxo"],
+] as const;
+
 export function BrandBoard(props: {
   slug: string;
   name: string;
@@ -81,9 +90,20 @@ export function BrandBoard(props: {
         </div>
         <div className="space-y-2">
           <Label htmlFor="brand-color">Cor principal</Label>
-          <div className="flex items-center gap-2">
-            <input id="brand-color" type="color" className="h-11 w-16 rounded-lg border border-line bg-surface" value={color} onChange={(event) => setColor(event.target.value)} />
-            <Button type="button" variant="ghost" onClick={() => setColor(DEFAULT_BRAND_COLOR)}>Cor padrão</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <input id="brand-color" type="color" className="h-11 w-14 rounded-lg border border-line bg-surface" value={color} onChange={(event) => setColor(event.target.value)} />
+            {PALETTE.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={label}
+                aria-pressed={color === value}
+                title={label}
+                className="size-9 rounded-full border-2 border-white shadow ring-1 ring-line aria-pressed:ring-2 aria-pressed:ring-ink"
+                style={{ background: value }}
+                onClick={() => setColor(value)}
+              />
+            ))}
           </div>
         </div>
       </div>
