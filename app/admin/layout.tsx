@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { AttendanceReminder } from "@/components/admin/attendance-reminder";
 import { AppShell } from "@/components/layout/app-shell";
@@ -7,7 +8,7 @@ import { requireAdmin } from "@/lib/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
   const [pendingCount, features] = await Promise.all([
     prisma.appointment.count({ where: { status: "PENDING" } }),
     getFeatures(),

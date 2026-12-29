@@ -1,8 +1,9 @@
 "use client";
+import { useShop } from "@/components/tenant/shop-context";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/tenant/link";
+import { useRouter } from "@/components/tenant/navigation";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -61,6 +62,7 @@ export function BookingWizard({
   afterSuccess = null,
 }: WizardProps) {
   const router = useRouter();
+  const { name: shopName } = useShop();
   const today = todayISO();
   const [step, setStep] = useState(0);
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -165,8 +167,9 @@ export function BookingWizard({
       endMin: startMin + 60,
       serviceName: selectedService.name,
       clientName,
+      shopName,
     });
-    const message = `Olá! Enviei um pedido de horário na SUA MARCA: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}. Aguardo a confirmação.`;
+    const message = `Olá! Enviei um pedido de horário na ${shopName}: ${formatLongDate(selectedDate)} às ${formatMinutes(startMin)}, ${selectedService.name}. Aguardo a confirmação.`;
 
     return (
       <section className="animate-rise space-y-5">

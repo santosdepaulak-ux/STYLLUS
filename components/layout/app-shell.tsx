@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/tenant/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/components/tenant/navigation";
 import {
   BadgeDollarSign,
   CalendarDays,

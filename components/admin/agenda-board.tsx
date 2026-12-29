@@ -1,8 +1,9 @@
 "use client";
+import { useShop } from "@/components/tenant/shop-context";
 
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import {
   ColumnDef,
   flexRender,
@@ -70,6 +71,7 @@ export function AgendaBoard({
   daysOff: string[];
 }) {
   const router = useRouter();
+  const { name: shopName } = useShop();
   const [view, setView] = useState<"lista" | "semana">("lista");
   const [statusFilter, setStatusFilter] = useState("todos");
   const [query, setQuery] = useState("");
@@ -318,7 +320,7 @@ export function AgendaBoard({
             </p>
             <a
               className="mt-2 inline-flex min-h-11 items-center text-sm text-blue"
-              href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na SUA MARCA está confirmado.`)}
+              href={whatsappHref(selected.appointment.clientPhone, `Olá, ${selected.appointment.clientName}! Seu horário na ${shopName} está confirmado.`)}
               target="_blank"
               rel="noreferrer"
             >

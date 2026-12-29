@@ -20,13 +20,13 @@ describe("admin cancel reason", () => {
   let adminId = "";
 
   beforeAll(async () => {
-    const service = await prisma.service.findUnique({ where: { slug: "cabelo" } });
+    const service = await prisma.service.findFirst({ where: { slug: "cabelo" } });
     const admin = await prisma.user.findFirst({ where: { role: "ADMIN" } });
     if (!service || !admin) throw new Error("Seed the database before running tests.");
     serviceId = service.id;
     adminId = admin.id;
     const user = await prisma.user.upsert({
-      where: { phone },
+      where: { shopId_phone: { shopId: "default", phone } },
       update: {},
       create: {
         name: "Cliente Motivo",

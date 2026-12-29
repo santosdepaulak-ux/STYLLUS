@@ -32,7 +32,7 @@ async function uniqueSlug(name: string, ignoreId?: string) {
   let slug = base;
   let suffix = 2;
   while (true) {
-    const existing = await prisma.service.findUnique({ where: { slug } });
+    const existing = await prisma.service.findFirst({ where: { slug } });
     if (!existing || existing.id === ignoreId) return slug;
     slug = `${base}-${suffix}`;
     suffix += 1;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/tenant/link";
 import { PixKey } from "@/components/client/pix-key";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/money";

@@ -1,7 +1,8 @@
 "use client";
+import { shopFetch } from "@/components/tenant/navigation";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import { Bell } from "lucide-react";
 
 type Notice = {
@@ -19,7 +20,7 @@ export function NotificationBell() {
   const [items, setItems] = useState<Notice[]>([]);
 
   async function load() {
-    const response = await fetch("/api/notifications", { cache: "no-store" });
+    const response = await shopFetch("/api/notifications", { cache: "no-store" });
     if (!response.ok) return;
     const data = await response.json() as { unread: number; items: Notice[] };
     setUnread(data.unread);
@@ -39,7 +40,7 @@ export function NotificationBell() {
 
   async function openNotice(item: Notice) {
     if (!item.read) {
-      await fetch("/api/notifications", {
+      await shopFetch("/api/notifications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: item.id }),
@@ -52,7 +53,7 @@ export function NotificationBell() {
   }
 
   async function markAll() {
-    await fetch("/api/notifications", {
+    await shopFetch("/api/notifications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({}),

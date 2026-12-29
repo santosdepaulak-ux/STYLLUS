@@ -122,9 +122,28 @@ function writeFallback(slug: string, name: string) {
 }
 
 async function main() {
+  await prisma.shop.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      slug: "demo",
+      name: "SUA MARCA",
+      ownerName: "Administrador",
+      ownerPhone: "5544999990001",
+      status: "ACTIVE",
+    },
+  });
+  if (process.env.DATABASE_URL?.startsWith("postgres")) {
+    await prisma.$executeRawUnsafe(
+      `SELECT setval(pg_get_serial_sequence('"Setting"', 'id'), COALESCE((SELECT MAX(id) FROM "Setting"), 0) + 1, false)`,
+    );
+  }
+
+
   for (const service of SERVICES) {
     await prisma.service.upsert({
-      where: { slug: service.slug },
+      where: { shopId_slug: { shopId: "default", slug: service.slug } },
       update: {},
       create: {
         ...service,
@@ -135,7 +154,7 @@ async function main() {
   }
 
   const brandedServices = await prisma.service.findMany({
-    where: { description: { contains: "STYLLUS" } },
+    where: { shopId: "default", description: { contains: "STYLLUS" } },
     select: { id: true, description: true },
   });
   for (const service of brandedServices) {
@@ -150,7 +169,7 @@ async function main() {
     });
   }
 
-  const existingAdmin = await prisma.user.findUnique({ where: { phone: "5544999990001" } });
+  const existingAdmin = await prisma.user.findUnique({ where: { shopId_phone: { shopId: "default", phone: "5544999990001" } } });
   if (!existingAdmin) {
     await prisma.user.create({
       data: {
@@ -190,7 +209,7 @@ async function main() {
     const slug = slugify(haircut.name);
     writeFallback(slug, haircut.name);
     await prisma.haircut.upsert({
-      where: { slug },
+      where: { shopId_slug: { shopId: "default", slug } },
       update: {
         name: haircut.name,
         hairType: haircut.hairType,

@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { RequestsBoard } from "@/components/admin/requests-board";
 import { toISODate } from "@/lib/datetime";
@@ -7,9 +8,9 @@ import { requireAdmin } from "@/lib/session";
 
 export default async function AdminPedidosPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
   const features = await getFeatures();
-  if (!features.requests) redirect("/admin/agenda");
+  if (!features.requests) redirect(await shopPath("/admin/agenda"));
 
   const requests = await prisma.appointment.findMany({
     where: { status: "PENDING" },

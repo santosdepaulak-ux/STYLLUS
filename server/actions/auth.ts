@@ -7,6 +7,7 @@ import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { looksLikeUsername, normalizeAdminUsername } from "@/lib/login-id";
 import { normalizePhone } from "@/lib/phone";
+import { getCurrentShop, shopIsOpen, shopPath } from "@/lib/tenant";
 import type { ActionResult } from "@/lib/utils";
 
 const registerSchema = z.object({
@@ -22,6 +23,8 @@ const loginSchema = z.object({
 });
 
 export async function registerAction(input: unknown): Promise<ActionResult<{ role: "CLIENT" | "ADMIN" }>> {
+  const shop = await getCurrentShop();
+  if (!shopIsOpen(shop)) return { ok: false, error: "Esta barbearia está indisponível no momento." };
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -34,7 +37,7 @@ export async function registerAction(input: unknown): Promise<ActionResult<{ rol
     return { ok: false, error: "Informe um telefone brasileiro válido." };
   }
 
-  const existing = await prisma.user.findUnique({ where: { phone } });
+  const existing = await prisma.user.findFirst({ where: { phone } });
   if (existing) {
     return { ok: false, error: "Este telefone já está cadastrado. Entre com seu PIN." };
   }
@@ -53,6 +56,7 @@ export async function registerAction(input: unknown): Promise<ActionResult<{ rol
     await signIn("credentials", {
       phone,
       pin: parsed.data.pin,
+      shop: shop.slug,
       redirect: false,
     });
   } catch (error) {
@@ -66,6 +70,8 @@ export async function registerAction(input: unknown): Promise<ActionResult<{ rol
 }
 
 export async function loginAction(input: unknown): Promise<ActionResult<{ role: "CLIENT" | "ADMIN" }>> {
+  const shop = await getCurrentShop();
+  if (!shopIsOpen(shop)) return { ok: false, error: "Esta barbearia está indisponível no momento." };
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
@@ -82,8 +88,8 @@ export async function loginAction(input: unknown): Promise<ActionResult<{ role: 
   }
 
   const user = username
-    ? await prisma.user.findUnique({ where: { username } })
-    : await prisma.user.findUnique({ where: { phone: phone ?? "" } });
+    ? await prisma.user.findFirst({ where: { username } })
+    : await prisma.user.findFirst({ where: { phone: phone ?? "" } });
   if (!user || (username && user.role !== "ADMIN")) {
     return { ok: false, error: username ? "Usuário ou PIN incorretos." : "Telefone ou PIN incorretos." };
   }
@@ -96,6 +102,7 @@ export async function loginAction(input: unknown): Promise<ActionResult<{ role: 
     await signIn("credentials", {
       phone: username ?? phone,
       pin: parsed.data.pin,
+      shop: shop.slug,
       redirect: false,
     });
   } catch (error) {
@@ -109,5 +116,5 @@ export async function loginAction(input: unknown): Promise<ActionResult<{ role: 
 }
 
 export async function logoutAction(): Promise<void> {
-  await signOut({ redirectTo: "/entrar" });
+  await signOut({ redirectTo: await shopPath("/entrar") });
 }

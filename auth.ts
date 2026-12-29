@@ -3,13 +3,16 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { authConfig } from "@/auth.config";
-import { prisma } from "@/lib/prisma";
+import { prisma, platformDb } from "@/lib/prisma";
 import { normalizeAdminUsername } from "@/lib/login-id";
 import { normalizePhone } from "@/lib/phone";
+import { shopIsOpen } from "@/lib/tenant";
+import { runInShop } from "@/lib/tenant-context";
 
 const credentialsSchema = z.object({
   phone: z.string().min(1),
   pin: z.string().regex(/^\d{4}$/),
+  shop: z.string().min(1),
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -22,6 +25,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         phone: { label: "Telefone", type: "text" },
         pin: { label: "PIN", type: "password" },
+        shop: { label: "Barbearia", type: "text" },
       },
       async authorize(raw) {
         const parsed = credentialsSchema.safeParse(raw);
@@ -30,9 +34,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const phone = username ? null : normalizePhone(parsed.data.phone);
         if (!username && !phone) return null;
 
-        const user = username
-          ? await prisma.user.findUnique({ where: { username } })
-          : await prisma.user.findUnique({ where: { phone: phone ?? "" } });
+        const shop = await platformDb.shop.findUnique({ where: { slug: parsed.data.shop } });
+        if (!shop || !shopIsOpen(shop)) return null;
+        const user = await runInShop(shop.id, () =>
+          username
+            ? prisma.user.findFirst({ where: { username } })
+            : prisma.user.findFirst({ where: { phone: phone ?? "" } }),
+        );
         if (!user) return null;
         if (username && user.role !== "ADMIN") return null;
         const valid = await bcrypt.compare(parsed.data.pin, user.pinHash);
@@ -43,6 +51,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           phone: user.phone,
           role: user.role,
+          shopSlug: shop.slug,
         };
       },
     }),

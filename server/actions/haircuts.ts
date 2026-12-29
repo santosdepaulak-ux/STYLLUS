@@ -105,7 +105,7 @@ export async function saveHaircutAction(formData: FormData): Promise<ActionResul
 
   let slug = slugBase;
   let suffix = 2;
-  while (await prisma.haircut.findUnique({ where: { slug } })) {
+  while (await prisma.haircut.findFirst({ where: { slug } })) {
     slug = `${slugBase}-${suffix}`;
     suffix += 1;
   }

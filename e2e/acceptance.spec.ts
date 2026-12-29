@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("admin agenda, catálogo e busca sem acento", async ({ page }) => {
-  await page.goto("/entrar");
+  await page.goto("/demo/entrar");
   await page.getByLabel("Telefone ou usuário").fill("admin");
   await page.getByLabel("PIN").fill("0000");
   await page.getByRole("button", { name: "Entrar" }).click();
@@ -24,7 +24,7 @@ test("admin agenda, catálogo e busca sem acento", async ({ page }) => {
 
 test("perfil em tela de celular", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/entrar");
+  await page.goto("/demo/entrar");
   await page.getByLabel("Telefone ou usuário").fill("admin");
   await page.getByLabel("PIN").fill("0000");
   await page.getByRole("button", { name: "Entrar" }).click();

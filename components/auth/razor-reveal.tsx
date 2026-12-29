@@ -1,6 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
+import { useShop } from "@/components/tenant/shop-context";
 
 export const ENTRANCE_MS = 1500;
 
@@ -9,6 +10,7 @@ export function prefersReducedMotion() {
 }
 
 export function RazorReveal() {
+  const shop = useShop();
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="razor-reveal" role="status" aria-live="polite" aria-label="Entrando na barbearia">
@@ -55,7 +57,7 @@ export function RazorReveal() {
           </g>
         </svg>
       </div>
-      <p className="razor-caption">SUA MARCA</p>
+      <p className="razor-caption">{shop.name}</p>
     </div>,
     document.body,
   );

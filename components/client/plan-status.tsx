@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/tenant/link";
 import { Button } from "@/components/ui/button";
 import { PaymentBadge } from "@/components/ui/payment-badge";
 import { formatShortDate, todayISO } from "@/lib/datetime";

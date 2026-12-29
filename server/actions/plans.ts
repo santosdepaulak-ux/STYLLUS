@@ -1,5 +1,7 @@
 "use server";
 
+import { shopPath } from "@/lib/tenant";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -77,19 +79,19 @@ const subscribeSchema = z.object({
 
 export async function subscribePlanAction(formData: FormData) {
   const user = await requireUser();
-  if (!user) redirect("/entrar");
+  if (!user) redirect(await shopPath("/entrar"));
   const parsed = subscribeSchema.safeParse({ planId: formData.get("planId"), method: formData.get("method") });
-  if (!parsed.success) redirect("/planos");
+  if (!parsed.success) redirect(await shopPath("/planos"));
 
   const features = await getFeatures();
-  if (!features.plans) redirect("/agendar");
+  if (!features.plans) redirect(await shopPath("/agendar"));
 
   const plan = await prisma.plan.findFirst({ where: { id: parsed.data.planId, active: true } });
-  if (!plan) redirect("/planos");
+  if (!plan) redirect(await shopPath("/planos"));
 
   await expireSubscriptions();
   const active = await prisma.subscription.findFirst({ where: { userId: user.id, status: "ACTIVE" } });
-  if (active) redirect("/planos?ativo=1");
+  if (active) redirect(await shopPath("/planos?ativo=1"));
 
   const pending = await prisma.subscription.findFirst({
     where: { userId: user.id, planId: plan.id, status: "PENDING" },
@@ -117,7 +119,7 @@ export async function subscribePlanAction(formData: FormData) {
   revalidatePlans();
 
   const message = parsed.data.method === "PIX" ? planPixPaidMessage(plan.name) : planCardMessage(plan.name);
-  redirect(whatsappHref(await getShopWhatsapp(), message));
+  redirect(await shopPath(whatsappHref(await getShopWhatsapp(), message)));
 }
 
 export async function updateSubscriptionAction(

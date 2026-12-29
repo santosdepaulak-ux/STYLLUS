@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { AgendaLogout } from "@/components/client/agenda-logout";
 import { BookingWizard } from "@/components/client/booking-wizard";
@@ -22,8 +23,8 @@ export default async function BookPage({
   searchParams: Promise<{ obs?: string; reagendar?: string }>;
 }) {
   const user = await requireUser();
-  if (!user) redirect("/entrar");
-  if (user.role === "ADMIN") redirect("/admin/pedidos");
+  if (!user) redirect(await shopPath("/entrar"));
+  if (user.role === "ADMIN") redirect(await shopPath("/admin/pedidos"));
   const params = await searchParams;
   const features = await getFeatures();
   const [services, settings, appointments, shopWhatsapp, plan, loyalty] = await Promise.all([

@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { FinanceBoard } from "@/components/admin/finance-board";
 import { formatMonthTitle, todayISO } from "@/lib/datetime";
@@ -8,7 +9,7 @@ import { getFinanceMonth, monthKey, parseMonth, shiftMonth } from "@/server/quer
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
   const params = await searchParams;
   const today = todayISO();
   const { year, monthIndex } = parseMonth(params.mes, today);

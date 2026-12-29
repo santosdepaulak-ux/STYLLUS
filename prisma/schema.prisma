@@ -32,11 +32,27 @@ enum HairSize {
   GRANDE
 }
 
+model Shop {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  logoUrl     String    @default("")
+  brandColor  String    @default("#1d4ed8")
+  ownerName   String    @default("")
+  ownerPhone  String    @default("")
+  status      String    @default("TRIAL")
+  accessUntil DateTime?
+  lastPaidAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
 model User {
   id                 String              @id @default(cuid())
+  shopId             String              @default("default")
   name               String
-  phone              String              @unique
-  username           String?             @unique
+  phone              String
+  username           String?
   pinHash            String
   role               Role                @default(CLIENT)
   preferredHaircutId String?
@@ -49,12 +65,16 @@ model User {
   subscriptions      Subscription[]
   loyaltyRedemptions LoyaltyRedemption[]
   pushSubscriptions  PushSubscription[]
+
+  @@unique([shopId, phone])
+  @@unique([shopId, username])
 }
 
 model Service {
   id           String        @id @default(cuid())
+  shopId       String        @default("default")
   name         String
-  slug         String        @unique
+  slug         String
   priceCents   Int
   durationMin  Int           @default(60)
   description  String
@@ -62,10 +82,13 @@ model Service {
   active       Boolean       @default(true)
   sortOrder    Int
   appointments Appointment[]
+
+  @@unique([shopId, slug])
 }
 
 model Appointment {
   id                 String            @id @default(cuid())
+  shopId             String            @default("default")
   userId             String
   serviceId          String
   date               DateTime
@@ -76,7 +99,7 @@ model Appointment {
   note               String?
   cancelReason       String?
   cancelNoticeSeenAt DateTime?
-  slotKey            String?           @unique
+  slotKey            String?
   subscriptionId     String?
   reminderDaySentAt  DateTime?
   reminderSoonSentAt DateTime?
@@ -86,15 +109,18 @@ model Appointment {
   service            Service           @relation(fields: [serviceId], references: [id])
   subscription       Subscription?     @relation(fields: [subscriptionId], references: [id])
 
+  @@unique([shopId, slotKey])
   @@index([date, startMin])
   @@index([userId, date])
   @@index([status, date])
+  @@index([shopId, date])
 }
 
 model Haircut {
   id          String   @id @default(cuid())
+  shopId      String   @default("default")
   name        String
-  slug        String   @unique
+  slug        String
   hairType    HairType
   size        HairSize
   imageUrl    String
@@ -106,10 +132,13 @@ model Haircut {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   preferredBy User[]   @relation("PreferredHaircut")
+
+  @@unique([shopId, slug])
 }
 
 model Setting {
-  id                Int     @id @default(1)
+  id                Int     @id @default(autoincrement())
+  shopId            String  @unique @default("default")
   openMin           Int     @default(480)
   closeMin          Int     @default(1260)
   slotMin           Int     @default(60)
@@ -143,6 +172,7 @@ model Setting {
 
 model Expense {
   id          String   @id @default(cuid())
+  shopId      String   @default("default")
   description String
   category    String   @default("Outros")
   amountCents Int
@@ -150,10 +180,12 @@ model Expense {
   createdAt   DateTime @default(now())
 
   @@index([date])
+  @@index([shopId])
 }
 
 model ShopOrder {
   id            String    @id @default(cuid())
+  shopId        String    @default("default")
   userId        String
   productId     String?
   productName   String
@@ -166,10 +198,12 @@ model ShopOrder {
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+  @@index([shopId])
 }
 
 model Plan {
   id            String         @id @default(cuid())
+  shopId        String         @default("default")
   name          String
   description   String
   priceCents    Int
@@ -180,10 +214,13 @@ model Plan {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   subscriptions Subscription[]
+
+  @@index([shopId])
 }
 
 model Subscription {
   id            String        @id @default(cuid())
+  shopId        String        @default("default")
   userId        String
   planId        String
   planName      String
@@ -203,10 +240,12 @@ model Subscription {
   appointments  Appointment[]
 
   @@index([userId, status])
+  @@index([shopId])
 }
 
 model LoyaltyRedemption {
   id          String    @id @default(cuid())
+  shopId      String    @default("default")
   userId      String
   reward      String
   lastVisitAt DateTime?
@@ -214,27 +253,35 @@ model LoyaltyRedemption {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([shopId])
 }
 
 model PushSubscription {
   id        String   @id @default(cuid())
+  shopId    String   @default("default")
   userId    String
-  endpoint  String   @unique
+  endpoint  String
   p256dh    String
   auth      String
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, endpoint])
 }
 
 model MediaFile {
   id        String   @id @default(cuid())
+  shopId    String   @default("default")
   mimeType  String
   bytes     Bytes
   createdAt DateTime @default(now())
+
+  @@index([shopId])
 }
 
 model Product {
   id          String   @id @default(cuid())
+  shopId      String   @default("default")
   name        String
   description String
   priceCents  Int
@@ -243,10 +290,13 @@ model Product {
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([shopId])
 }
 
 model Notification {
   id        String    @id @default(cuid())
+  shopId    String    @default("default")
   userId    String
   title     String
   body      String
@@ -256,21 +306,26 @@ model Notification {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([shopId])
 }
 
 model DayOff {
   id        String   @id @default(cuid())
-  date      DateTime @unique
+  shopId    String   @default("default")
+  date      DateTime
   reason    String?
   createdAt DateTime @default(now())
+
+  @@unique([shopId, date])
 }
 
 model BlockedSlot {
   id        String   @id @default(cuid())
+  shopId    String   @default("default")
   date      DateTime
   startMin  Int
   reason    String?
   createdAt DateTime @default(now())
 
-  @@unique([date, startMin])
+  @@unique([shopId, date, startMin])
 }

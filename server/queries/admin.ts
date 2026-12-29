@@ -15,7 +15,7 @@ export async function getAdminDay(isoDate: string) {
       orderBy: { startMin: "asc" },
     }),
     prisma.blockedSlot.findMany({ where: { date: day } }),
-    prisma.dayOff.findUnique({ where: { date: day } }),
+    prisma.dayOff.findFirst({ where: { date: day } }),
   ]);
 
   const occupying = appointments.filter(

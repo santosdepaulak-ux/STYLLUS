@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sendDueReminders } from "@/lib/reminders";
+import { sendAllShopReminders } from "@/lib/reminders";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,6 @@ export async function POST(request: Request) {
   if (!secret || request.headers.get("x-cron-secret") !== secret) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
-  const result = await sendDueReminders();
+  const result = await sendAllShopReminders();
   return NextResponse.json(result);
 }

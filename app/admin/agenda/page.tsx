@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { AgendaBoard } from "@/components/admin/agenda-board";
 import { addDaysISO, todayISO, toISODate, weekdayOfISO } from "@/lib/datetime";
@@ -11,7 +12,7 @@ export default async function AdminAgendaPage({
   searchParams: Promise<{ data?: string }>;
 }) {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
   const params = await searchParams;
   const dateISO = params.data && /^\d{4}-\d{2}-\d{2}$/.test(params.data) ? params.data : todayISO();
   const day = await getAdminDay(dateISO);
