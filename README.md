@@ -28,7 +28,7 @@ O seed também cria os 4 serviços e 32 cortes.
 
 Cada barbearia tem o próprio link (`/nome-da-barbearia`) e os dados ficam separados pela coluna `shopId`, aplicada automaticamente pelo cliente `prisma` em `lib/prisma.ts`. Novas barbearias começam com 7 dias de teste. O nome, a logo e a cor ficam em `/nome-da-barbearia/admin/configuracoes`.
 
-O painel do dono da plataforma fica em `/plataforma` e exige a variável `PLATFORM_ADMIN_PASSWORD` (mínimo de 8 caracteres). Nele é possível registrar a mensalidade, liberar ou suspender cada barbearia.
+O painel do dono da plataforma fica em `/plataforma` e exige a variável `PLATFORM_ADMIN_PASSWORD` (mínimo de 8 caracteres). Nele você acompanha o lucro e o movimento de cada barbearia, registra mensalidades, libera ou suspende o acesso e ajusta preços, dias de teste e avisos.
 
 ## Scripts
 

@@ -174,7 +174,7 @@ function ShopCard({ shop, monthTitle }: { shop: PlatformShop; monthTitle: string
             {shop.until ? `Acesso até ${shop.until}` : "Sem data de vencimento"}
             {shop.daysLeft !== null && shop.daysLeft > 0 ? ` (${shop.daysLeft} ${shop.daysLeft === 1 ? "dia" : "dias"})` : ""}
           </span>
-          {" · "}Mensalidade {shop.feeCents ? formatBRL(shop.feeCents) : "não definida"}
+          {" · "}{!shop.until ? "Sem cobrança" : `Mensalidade ${shop.feeCents ? formatBRL(shop.feeCents) : "não definida"}`}
           {shop.lastPaid && ` · último pagamento em ${shop.lastPaid}`}
         </p>
 
