@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { cache } from "react";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { resolveShopId } from "@/lib/tenant-context";
@@ -26,16 +27,10 @@ function getBaseClient(): PrismaClient {
   return globalForPrisma.prisma;
 }
 
-const shopIds = new Map<string, string>();
-
-async function lookupShopId(slug: string): Promise<string | null> {
-  const cached = shopIds.get(slug);
-  if (cached) return cached;
+const lookupShopId = cache(async (slug: string): Promise<string | null> => {
   const shop = await getBaseClient().shop.findUnique({ where: { slug }, select: { id: true } });
-  if (!shop) return null;
-  shopIds.set(slug, shop.id);
-  return shop.id;
-}
+  return shop?.id ?? null;
+});
 
 export function currentShopId(): Promise<string> {
   return resolveShopId(lookupShopId);

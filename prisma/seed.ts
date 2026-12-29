@@ -134,12 +134,6 @@ async function main() {
       status: "ACTIVE",
     },
   });
-  if (process.env.DATABASE_URL?.startsWith("postgres")) {
-    await prisma.$executeRawUnsafe(
-      `SELECT setval(pg_get_serial_sequence('"Setting"', 'id'), COALESCE((SELECT MAX(id) FROM "Setting"), 0) + 1, false)`,
-    );
-  }
-
 
   for (const service of SERVICES) {
     await prisma.service.upsert({
@@ -203,6 +197,12 @@ async function main() {
       cancelCutoffMin: 120,
     },
   });
+
+  if (process.env.DATABASE_URL?.startsWith("postgres")) {
+    await prisma.$executeRawUnsafe(
+      `SELECT setval(pg_get_serial_sequence('"Setting"', 'id'), COALESCE((SELECT MAX(id) FROM "Setting"), 0) + 1, false)`,
+    );
+  }
 
   let order = 1;
   for (const haircut of HAIRCUTS) {
