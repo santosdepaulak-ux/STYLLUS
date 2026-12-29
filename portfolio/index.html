@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SUA MARCA · Sistema completo para barbearias</title>
-  <meta name="description" content="Agenda online, loja, planos mensais, cartão fidelidade e finanças num app com a cara da sua barbearia. Veja o tour em vídeo.">
+  <meta name="description" content="Agenda online, loja, planos mensais, cartão fidelidade e finanças num app com a cara da sua barbearia. Veja o vídeo narrado com cada função.">
   <meta name="theme-color" content="#0a0a0a">
   <meta property="og:title" content="SUA MARCA · Sistema completo para barbearias">
-  <meta property="og:description" content="Agenda online, loja, planos, fidelidade e finanças num app com a sua marca. Veja o tour em vídeo.">
+  <meta property="og:description" content="Agenda online, loja, planos, fidelidade e finanças num app com a sua marca. Veja o vídeo narrado com cada função.">
   <meta property="og:url" content="https://styllus-portfolio-production.up.railway.app/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://styllus-portfolio-production.up.railway.app/og.jpg">
@@ -27,6 +27,7 @@
       <span class="brand-wordmark" role="img" aria-label="SUA MARCA"><span>SUA</span><span>MARCA</span></span>
     </a>
     <nav class="topnav" aria-label="Seções">
+      <a href="#narracao">Vídeo narrado</a>
       <a href="#tour">Tour</a>
       <a href="#recursos">Funcionalidades</a>
       <a href="#resultados">Resultados</a>
@@ -43,7 +44,8 @@
         <h1>Sua barbearia com agenda online, loja, planos e fidelidade num app só seu</h1>
         <p class="lead">O cliente marca pelo celular em poucos toques, a qualquer hora. Você aprova, acompanha o caixa e traz o cliente de volta, tudo num lugar só e com a sua marca.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#tour">Assistir ao tour (3 min)</a>
+          <a class="btn btn-primary" href="#narracao">Assistir ao vídeo narrado</a>
+          <a class="btn btn-ghost" href="#tour">Ver o tour sem narração</a>
           <a class="btn btn-whatsapp" href="https://wa.me/5544991336474?text=Ol%C3%A1%2C%20Kaique%21%20Vi%20o%20portf%C3%B3lio%20e%20quero%20saber%20mais%20sobre%20o%20sistema%20para%20a%20minha%20barbearia." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-4.6A9 9 0 1 1 7.6 19.4Z"/><path transform="translate(7.2 7.2) scale(0.4)" stroke-width="4.5" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg> Quero no meu negócio</a>
         </div>
         <ul class="hero-points">
@@ -61,6 +63,36 @@
     </section>
 
     <div class="stripe" aria-hidden="true"></div>
+
+    <section id="narracao" class="section tour">
+      <div class="section-head">
+        <p class="eyebrow">Vídeo narrado</p>
+        <h2>Cada função do site, explicada em voz alta</h2>
+        <p>Cerca de 5 minutos. A narração passa pela entrada, o agendamento, a agenda do dono, a loja, os planos, as finanças, os pagamentos e as configurações.</p>
+      </div>
+      <div class="tour-player">
+        <div class="phone phone-lg">
+          <video id="video-narrado" src="/__cursor/assets/videos/video-narrado.mp4" poster="/__cursor/assets/videos/video-narrado.jpg" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="tour-side">
+          <ol class="chapters chapters-seek">
+            <li><button type="button" data-seek="17.5"><strong>Entrada e página inicial</strong> login, WhatsApp, horários, mapa e serviços</button></li>
+            <li><button type="button" data-seek="43.8"><strong>Agendamento</strong> dia, horário, serviço e situação do pedido</button></li>
+            <li><button type="button" data-seek="75.6"><strong>Agenda do dono</strong> pedidos, motivo da recusa, PAGO e FALTA</button></li>
+            <li><button type="button" data-seek="107.8"><strong>Loja</strong> produtos, Pix, cartão e estoque</button></li>
+            <li><button type="button" data-seek="136.4"><strong>Planos e fidelidade</strong> plano mensal e carimbos</button></li>
+            <li><button type="button" data-seek="168.8"><strong>Finanças e clientes</strong> lucro, despesas e quem chamar de volta</button></li>
+            <li><button type="button" data-seek="198.2"><strong>Pagamentos</strong> confirmar vendas e ativar planos</button></li>
+            <li><button type="button" data-seek="222.8"><strong>Configurações</strong> modos, horários, endereço e serviços</button></li>
+            <li><button type="button" data-seek="256.8"><strong>Painel no computador</strong> semana inteira em tela grande</button></li>
+            <li><button type="button" data-seek="271.9"><strong>Lembretes e atalho</strong> avisos e tela inicial do celular</button></li>
+          </ol>
+          <p class="small">Toque num item para ir direto àquela função.</p>
+          <a class="btn btn-dark" href="/__cursor/assets/videos/video-narrado.mp4" download="sua-marca-video-narrado.mp4">Baixar o vídeo narrado</a>
+          <p class="small">O arquivo tem cerca de 15 MB, com som e legenda, e abre no celular.</p>
+        </div>
+      </div>
+    </section>
 
     <section id="tour" class="section tour">
       <div class="section-head">
@@ -488,6 +520,7 @@
         <p>Todos os vídeos estão em MP4 e abrem em qualquer celular.</p>
       </div>
       <ul class="downloads">
+        <li><a href="/__cursor/assets/videos/video-narrado.mp4" download="sua-marca-video-narrado.mp4"><strong>Vídeo narrado</strong><span>5 min · cada função explicada</span></a></li>
         <li><a href="/__cursor/assets/videos/tour-completo.mp4" download="sua-marca-tour-completo.mp4"><strong>Tour completo</strong><span>3 min · todas as telas</span></a></li>
         <li><a href="/__cursor/assets/videos/01-abertura-inicio.mp4" download="sua-marca-pagina-inicial.mp4"><strong>Login e página inicial</strong><span>WhatsApp, Instagram, horários e mapa</span></a></li>
         <li><a href="/__cursor/assets/videos/02-agendamento.mp4" download="sua-marca-agendamento.mp4"><strong>Agendamento</strong><span>o cliente marca um horário</span></a></li>

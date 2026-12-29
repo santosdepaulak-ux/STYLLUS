@@ -56,6 +56,20 @@
     if (event.key === "ArrowRight") show(index + 1);
   });
 
+  const narrated = document.querySelector("#video-narrado");
+  document.querySelectorAll("[data-seek]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!narrated) return;
+      const start = () => {
+        narrated.currentTime = Number(button.dataset.seek);
+        narrated.play().catch(() => {});
+      };
+      if (narrated.readyState >= 1) start();
+      else narrated.addEventListener("loadedmetadata", start, { once: true });
+      narrated.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  });
+
   let touchX = null;
   lightbox.addEventListener("touchstart", (event) => { touchX = event.touches[0].clientX; }, { passive: true });
   lightbox.addEventListener("touchend", (event) => {
