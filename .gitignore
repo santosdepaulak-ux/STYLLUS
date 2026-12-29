@@ -28,3 +28,5 @@ prisma/*.db-journal
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+/portfolio/__cursor/
