@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Shop } from "@prisma/client";
+import { DEFAULT_ACCENT_COLOR } from "@/lib/brand-colors";
 import { currentShopId, platformDb } from "@/lib/prisma";
 import {
   DEFAULT_BRAND_COLOR,
@@ -34,9 +35,9 @@ export function addDays(from: Date, days: number): Date {
   return new Date(from.getTime() + days * DAY);
 }
 
-export function extendAccess(current: Date | null, now: Date = new Date()): Date {
+export function extendAccess(current: Date | null, now: Date = new Date(), days: number = MONTH_DAYS): Date {
   const base = current && current.getTime() > now.getTime() ? current : now;
-  return addDays(base, MONTH_DAYS);
+  return addDays(base, days);
 }
 
 function fallbackShop(): Shop {
@@ -46,6 +47,9 @@ function fallbackShop(): Shop {
     name: DEFAULT_SHOP_NAME,
     logoUrl: "",
     brandColor: DEFAULT_BRAND_COLOR,
+    accentColor: DEFAULT_ACCENT_COLOR,
+    monthlyFeeCents: null,
+    notes: "",
     ownerName: "",
     ownerPhone: "",
     status: "ACTIVE",
@@ -86,5 +90,6 @@ export function shopBrand(shop: Shop) {
     name: shop.name,
     logoUrl: shop.logoUrl,
     brandColor: shop.brandColor,
+    accentColor: shop.accentColor,
   };
 }

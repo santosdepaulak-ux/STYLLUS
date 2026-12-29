@@ -8,8 +8,9 @@
   --color-ink: #0a0a0a;
   --color-muted: #52525b;
   --color-blue: var(--brand);
-  --color-blue-light: #1e40af;
+  --color-blue-light: color-mix(in srgb, var(--brand) 85%, black);
   --color-red: #dc2626;
+  --color-accent: var(--accent);
   --color-danger: #b91c1c;
   --color-success: #15803d;
   --color-warning: #ca8a04;
@@ -19,6 +20,7 @@
 
 :root {
   --brand: #1d4ed8;
+  --accent: #dc2626;
 }
 
 @layer base {
@@ -58,7 +60,7 @@ h3,
     90deg,
     var(--brand) 0 14px,
     #ffffff 14px 18px,
-    #dc2626 18px 32px,
+    var(--accent) 18px 32px,
     #0a0a0a 32px 36px
   );
 }
@@ -105,7 +107,7 @@ h3,
 .auth-screen {
   background:
     radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--brand) 28%, transparent), transparent 34%),
-    radial-gradient(circle at 92% 88%, rgba(220, 38, 38, 0.22), transparent 32%),
+    radial-gradient(circle at 92% 88%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 32%),
     linear-gradient(160deg, #f8fbff 0%, #ffffff 46%, #fff7f7 100%);
 }
 
@@ -130,7 +132,7 @@ h3,
   height: 240px;
   right: -70px;
   bottom: -30px;
-  background: rgba(220, 38, 38, 0.3);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
   animation: auth-drift 11s ease-in-out infinite reverse;
 }
 
@@ -151,7 +153,7 @@ h3,
     180deg,
     var(--brand) 0 18px,
     #ffffff 18px 24px,
-    #dc2626 24px 42px,
+    var(--accent) 24px 42px,
     #0a0a0a 42px 48px
   );
   background-size: 100% 96px;
@@ -170,7 +172,7 @@ h3,
 }
 
 .auth-submit {
-  background: linear-gradient(90deg, #0a0a0a, var(--brand) 58%, #dc2626);
+  background: linear-gradient(90deg, #0a0a0a, var(--brand) 58%, var(--accent));
   background-size: 160% 100%;
   color: white;
   animation: auth-button 5s ease infinite;
@@ -237,7 +239,7 @@ h3,
   background:
     radial-gradient(circle at 50% 46%, rgba(10, 10, 10, 0.06), transparent 30%),
     radial-gradient(circle at 28% 62%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 28%),
-    radial-gradient(circle at 74% 36%, rgba(220, 38, 38, 0.2), transparent 26%);
+    radial-gradient(circle at 74% 36%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 26%);
   filter: blur(8px);
   animation: razor-aurora 1700ms ease both;
 }
@@ -268,7 +270,7 @@ h3,
   height: 90px;
   right: 8%;
   top: 8%;
-  background: rgba(220, 38, 38, 0.32);
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 .razor-svg {
@@ -431,7 +433,7 @@ h3,
   height: 4px;
   margin-top: 6px;
   border-radius: 999px;
-  background: repeating-linear-gradient(135deg, #dc2626 0 8px, #fff 8px 11px, var(--brand) 11px 19px, #fff 19px 22px);
+  background: repeating-linear-gradient(135deg, var(--accent) 0 8px, #fff 8px 11px, var(--brand) 11px 19px, #fff 19px 22px);
 }
 
 .brand-wordmark-hero {

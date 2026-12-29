@@ -35,7 +35,7 @@ export default async function HomeTabPage() {
         <div className="text-center">
           <h1 className="text-4xl">{brand.name}</h1>
           {firstName && <p className="text-sm text-muted">Olá, {firstName}! Que bom te ver por aqui.</p>}
-          <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-[repeating-linear-gradient(135deg,#dc2626_0_8px,#fff_8px_12px,var(--brand)_12px_20px,#fff_20px_24px)]" aria-hidden />
+          <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-[repeating-linear-gradient(135deg,var(--accent)_0_8px,#fff_8px_12px,var(--brand)_12px_20px,#fff_20px_24px)]" aria-hidden />
         </div>
 
         <nav className="grid w-full gap-3" aria-label="Atalhos da barbearia">

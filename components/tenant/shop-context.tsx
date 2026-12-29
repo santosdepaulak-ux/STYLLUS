@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { DEFAULT_ACCENT_COLOR } from "@/lib/brand-colors";
 import { DEFAULT_BRAND_COLOR, DEFAULT_SHOP_NAME } from "@/lib/shop-path";
 
 export type ShopBrand = {
@@ -8,9 +9,16 @@ export type ShopBrand = {
   name: string;
   logoUrl: string;
   brandColor: string;
+  accentColor: string;
 };
 
-const FALLBACK: ShopBrand = { slug: null, name: DEFAULT_SHOP_NAME, logoUrl: "", brandColor: DEFAULT_BRAND_COLOR };
+const FALLBACK: ShopBrand = {
+  slug: null,
+  name: DEFAULT_SHOP_NAME,
+  logoUrl: "",
+  brandColor: DEFAULT_BRAND_COLOR,
+  accentColor: DEFAULT_ACCENT_COLOR,
+};
 
 const ShopContext = createContext<ShopBrand>(FALLBACK);
 

@@ -81,7 +81,7 @@ async function InfoTab() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-2xl"><MapPin className="size-5 text-red" aria-hidden /> Endereço</h2>
+        <h2 className="flex items-center gap-2 text-2xl"><MapPin className="size-5 text-accent" aria-hidden /> Endereço</h2>
         {shop.mapEmbedUrl ? (
           <>
             <p className="text-ink">{shop.addressLine}</p>
@@ -123,7 +123,7 @@ async function InfoTab() {
               target="_blank"
               rel="noreferrer"
             >
-              <InstagramIcon className="size-5 text-red" /> {shop.instagramHandle}
+              <InstagramIcon className="size-5 text-accent" /> {shop.instagramHandle}
             </a>
           )}
         </div>

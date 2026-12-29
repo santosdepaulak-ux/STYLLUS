@@ -2,10 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OpenShopForm } from "@/components/platform/open-shop-form";
 import { Button } from "@/components/ui/button";
+import { getPlatformSettings } from "@/lib/platform-settings";
 import { getFeatures } from "@/lib/features";
 import { whatsappHref } from "@/lib/phone";
 import { requireUser } from "@/lib/session";
-import { PLATFORM_NAME, requestShop, shopPath, SUPPORT_WHATSAPP, TRIAL_DAYS } from "@/lib/tenant";
+import { PLATFORM_NAME, requestShop, shopPath, SUPPORT_WHATSAPP } from "@/lib/tenant";
 
 export default async function HomePage() {
   const { shop } = await requestShop();
@@ -16,6 +17,8 @@ export default async function HomePage() {
     const features = await getFeatures();
     redirect(await shopPath(features.home ? "/inicio" : features.profile ? "/perfil" : "/agendar"));
   }
+
+  const platform = await getPlatformSettings();
 
   return (
     <main className="auth-screen relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
@@ -32,10 +35,14 @@ export default async function HomePage() {
             </p>
             <div className="barber-stripe mx-auto mt-4 w-28 rounded-full" aria-hidden />
           </header>
-          <Button asChild className="auth-submit w-full">
-            <Link href="/criar-barbearia">Criar minha barbearia</Link>
-          </Button>
-          <p className="-mt-3 text-center text-xs text-muted">{TRIAL_DAYS} dias grátis para testar.</p>
+          {platform.signupsOpen && (
+            <>
+              <Button asChild className="auth-submit w-full">
+                <Link href="/criar-barbearia">Criar minha barbearia</Link>
+              </Button>
+              <p className="-mt-3 text-center text-xs text-muted">{platform.trialDays} dias grátis para testar.</p>
+            </>
+          )}
           <OpenShopForm />
           <p className="text-center text-sm text-muted">
             Dúvidas?{" "}

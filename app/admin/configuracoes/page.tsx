@@ -38,6 +38,7 @@ export default async function AdminSettingsPage() {
           name={shop.name}
           logoUrl={shop.logoUrl}
           brandColor={shop.brandColor}
+          accentColor={shop.accentColor}
           accessLabel={accessLabel}
           supportHref={whatsappHref(SUPPORT_WHATSAPP, `Olá! Sou da barbearia ${shop.name} e preciso de ajuda com o sistema.`)}
         />

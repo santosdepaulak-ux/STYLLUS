@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isReadablePrimary, isVisibleAccent } from "@/lib/brand-colors";
 import { platformDb } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { isHexColor } from "@/lib/shop-path";
@@ -10,7 +11,8 @@ import type { ActionResult } from "@/lib/utils";
 
 const brandSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome da barbearia.").max(40, "Use um nome com até 40 letras."),
-  brandColor: z.string().refine(isHexColor, "Escolha uma cor válida."),
+  brandColor: z.string().toLowerCase().refine(isHexColor, "Escolha uma cor primária válida.").refine(isReadablePrimary, "A cor primária está clara demais. Escolha um tom mais escuro."),
+  accentColor: z.string().toLowerCase().refine(isHexColor, "Escolha uma cor secundária válida.").refine(isVisibleAccent, "A cor secundária está clara demais. Escolha um tom mais escuro."),
 });
 
 export async function saveBrandAction(formData: FormData): Promise<ActionResult> {
@@ -19,6 +21,7 @@ export async function saveBrandAction(formData: FormData): Promise<ActionResult>
   const parsed = brandSchema.safeParse({
     name: String(formData.get("name") ?? ""),
     brandColor: String(formData.get("brandColor") ?? ""),
+    accentColor: String(formData.get("accentColor") ?? ""),
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
 

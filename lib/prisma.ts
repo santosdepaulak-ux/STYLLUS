@@ -88,7 +88,7 @@ function getScopedClient(): PrismaClient {
       query: {
         $allModels: {
           async $allOperations({ model, operation, args, query }) {
-            if (model === "Shop") throw new Error("Use o cliente da plataforma para barbearias.");
+            if (model === "Shop" || model === "PlatformPayment" || model === "PlatformSetting") throw new Error("Use o cliente da plataforma para barbearias.");
             const shopId = await currentShopId();
             return query(scopeArgs(model, operation, args, shopId) as typeof args);
           },

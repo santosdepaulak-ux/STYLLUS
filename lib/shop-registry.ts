@@ -15,6 +15,7 @@ export async function createShop(input: {
   ownerName: string;
   ownerPhone: string;
   pin: string;
+  trialDays?: number;
 }) {
   const pinHash = await bcrypt.hash(input.pin, 10);
   const catalog = await platformDb.haircut.findMany({
@@ -30,7 +31,7 @@ export async function createShop(input: {
         ownerName: input.ownerName,
         ownerPhone: input.ownerPhone,
         status: "TRIAL",
-        accessUntil: addDays(new Date(), TRIAL_DAYS),
+        accessUntil: addDays(new Date(), input.trialDays ?? TRIAL_DAYS),
       },
     });
     const shopId = shop.id;

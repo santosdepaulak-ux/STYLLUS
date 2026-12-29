@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
+import { DEFAULT_ACCENT_COLOR } from "@/lib/brand-colors";
 import { PwaRegister } from "@/components/pwa-register";
 import { ShopProvider } from "@/components/tenant/shop-context";
 import { ShopMissing, ShopUnavailable } from "@/components/tenant/shop-unavailable";
@@ -48,7 +49,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { slug, shop } = await requestShop();
   const color = shop && isHexColor(shop.brandColor) ? shop.brandColor : DEFAULT_BRAND_COLOR;
-  const style = { "--brand": color, "--color-blue": color } as React.CSSProperties;
+  const accent = shop && isHexColor(shop.accentColor) ? shop.accentColor : DEFAULT_ACCENT_COLOR;
+  const style = { "--brand": color, "--color-blue": color, "--accent": accent } as React.CSSProperties;
   return (
     <html lang="pt-BR" style={style}>
       <body className={`${inter.variable} ${bebas.variable} antialiased`}>
