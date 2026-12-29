@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "@/components/tenant/navigation";
 import { Button } from "@/components/ui/button";
 import { HaircutImage } from "@/components/client/haircut-image";
 import { preferHaircutAction } from "@/server/actions/haircuts";

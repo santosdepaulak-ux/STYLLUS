@@ -1,0 +1,17 @@
+{
+  "name": "BARBERK GESTÃO",
+  "short_name": "BARBERK",
+  "description": "Painel de gestão das barbearias.",
+  "id": "/plataforma",
+  "start_url": "/plataforma",
+  "scope": "/plataforma",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/brand/barberk/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/barberk/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/barberk/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

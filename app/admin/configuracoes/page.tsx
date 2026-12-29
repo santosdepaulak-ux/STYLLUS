@@ -1,6 +1,9 @@
+import { SUPPORT_WHATSAPP, getCurrentShop, shopAccess, shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
+import { BrandBoard } from "@/components/admin/brand-board";
 import { SettingsBoard } from "@/components/admin/settings-board";
-import { formatPhone } from "@/lib/phone";
+import { formatShortDate, todayISO } from "@/lib/datetime";
+import { formatPhone, whatsappHref } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { formatZip } from "@/lib/shop-info";
@@ -9,7 +12,7 @@ import type { SystemMode } from "@/lib/features";
 
 export default async function AdminSettingsPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
 
   const [settings, services] = await Promise.all([
     prisma.setting.findUnique({ where: { id: 1 } }),
@@ -19,8 +22,27 @@ export default async function AdminSettingsPage() {
     ? settings.systemMode
     : "COMPLEX";
 
+  const shop = await getCurrentShop();
+  const until = shop.accessUntil ? formatShortDate(todayISO(shop.accessUntil)) : "";
+  const accessLabel = !shop.accessUntil
+    ? "Acesso liberado."
+    : shopAccess(shop) === "trial"
+      ? `Teste grátis até ${until}.`
+      : `Mensalidade em dia até ${until}.`;
+
   return (
     <SettingsBoard
+      brand={
+        <BrandBoard
+          slug={shop.slug}
+          name={shop.name}
+          logoUrl={shop.logoUrl}
+          brandColor={shop.brandColor}
+          accentColor={shop.accentColor}
+          accessLabel={accessLabel}
+          supportHref={whatsappHref(SUPPORT_WHATSAPP, `Olá! Sou da barbearia ${shop.name} e preciso de ajuda com o sistema.`)}
+        />
+      }
       services={services.map((service) => ({ id: service.id, name: service.name }))}
       initial={{
         systemMode: mode as SystemMode,

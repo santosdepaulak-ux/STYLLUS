@@ -1,7 +1,8 @@
 "use client";
+import { shopFetch } from "@/components/tenant/navigation";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/components/tenant/navigation";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatMinutes, formatShortDate } from "@/lib/datetime";
@@ -27,7 +28,7 @@ export function AttendanceReminder() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const response = await fetch("/api/admin/atendimentos", { cache: "no-store" });
+    const response = await shopFetch("/api/admin/atendimentos", { cache: "no-store" });
     if (!response.ok) return;
     const data = await response.json() as { items: Item[] };
     setItems(data.items);

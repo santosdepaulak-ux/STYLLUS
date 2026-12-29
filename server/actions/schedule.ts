@@ -31,11 +31,10 @@ export async function markDayOffAction(dateISO: string): Promise<ActionResult> {
     return { ok: false, error: "Cancele os pedidos e horários deste dia antes de marcar folga." };
   }
 
-  await prisma.dayOff.upsert({
-    where: { date: day },
-    update: {},
-    create: { date: day, reason: "Folga" },
-  });
+  const existing = await prisma.dayOff.findFirst({ where: { date: day } });
+  if (!existing) {
+    await prisma.dayOff.create({ data: { date: day, reason: "Folga" } });
+  }
   revalidateSchedule();
   return { ok: true, data: undefined };
 }

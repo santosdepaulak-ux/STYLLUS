@@ -1,6 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
+import { useShop } from "@/components/tenant/shop-context";
 
 export const ENTRANCE_MS = 1500;
 
@@ -9,6 +10,7 @@ export function prefersReducedMotion() {
 }
 
 export function RazorReveal() {
+  const shop = useShop();
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="razor-reveal" role="status" aria-live="polite" aria-label="Entrando na barbearia">
@@ -29,10 +31,10 @@ export function RazorReveal() {
               <stop offset="100%" stopColor="rgba(255,255,255,0)" />
             </linearGradient>
             <linearGradient id="razor-handle" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stopColor="#1d4ed8" />
+              <stop offset="0%" style={{ stopColor: "var(--brand)" }} />
               <stop offset="28%" stopColor="#0a0a0a" />
               <stop offset="72%" stopColor="#0a0a0a" />
-              <stop offset="100%" stopColor="#dc2626" />
+              <stop offset="100%" style={{ stopColor: "var(--accent)" }} />
             </linearGradient>
           </defs>
           <g className="razor-assembly">
@@ -51,11 +53,11 @@ export function RazorReveal() {
               <path className="razor-edge" d="M146 94 L216 70" stroke="#0a0a0a" strokeWidth="1.4" strokeLinecap="round" />
               <rect className="razor-shine" x="150" y="68" width="28" height="22" fill="url(#razor-shine)" opacity="0.0" />
             </g>
-            <circle cx="138" cy="87" r="3.2" fill="#1d4ed8" />
+            <circle cx="138" cy="87" r="3.2" style={{ fill: "var(--brand)" }} />
           </g>
         </svg>
       </div>
-      <p className="razor-caption">SUA MARCA</p>
+      <p className="razor-caption">{shop.name}</p>
     </div>,
     document.body,
   );

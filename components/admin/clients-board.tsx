@@ -1,7 +1,8 @@
 "use client";
+import { useShop } from "@/components/tenant/shop-context";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatShortDate } from "@/lib/datetime";
@@ -22,16 +23,17 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "todos", label: "Todos" },
 ];
 
-function message(filter: Filter, row: ClientReportRow) {
+function message(filter: Filter, row: ClientReportRow, shopName: string) {
   const first = row.name.split(" ")[0];
-  if (filter === "sumidos") return `Olá, ${first}! Sentimos sua falta na SUA MARCA. Que tal marcar um horário esta semana?`;
+  if (filter === "sumidos") return `Olá, ${first}! Sentimos sua falta na ${shopName}. Que tal marcar um horário esta semana?`;
   if (filter === "faltosos") return `Olá, ${first}! Notamos que você não pôde vir ao último horário. Quer remarcar?`;
   if (filter === "fidelidade") return `Olá, ${first}! Seu cartão fidelidade está completo: ${row.loyalty?.reward}. Venha usar!`;
-  return `Olá, ${first}! Tudo bem? Aqui é da SUA MARCA.`;
+  return `Olá, ${first}! Tudo bem? Aqui é da ${shopName}.`;
 }
 
 export function ClientsBoard({ rows }: { rows: ClientReportRow[] }) {
   const router = useRouter();
+  const { name: shopName } = useShop();
   const [filter, setFilter] = useState<Filter>("sumidos");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -106,7 +108,7 @@ export function ClientsBoard({ rows }: { rows: ClientReportRow[] }) {
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline">
-                  <a href={whatsappHref(row.phone, message(filter, row))} target="_blank" rel="noreferrer">WhatsApp</a>
+                  <a href={whatsappHref(row.phone, message(filter, row, shopName))} target="_blank" rel="noreferrer">WhatsApp</a>
                 </Button>
                 {row.loyalty?.rewardReady && (
                   <Button

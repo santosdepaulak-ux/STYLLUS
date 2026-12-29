@@ -1,5 +1,7 @@
 import webpush from "web-push";
 import { prisma } from "@/lib/prisma";
+import { withShop } from "@/lib/shop-path";
+import { getCurrentShop } from "@/lib/tenant";
 
 let configured: boolean | null = null;
 
@@ -22,13 +24,15 @@ function configure(): boolean {
 
 export async function sendPushToUser(userId: string, payload: { title: string; body: string; href: string }) {
   if (!configure()) return;
+  const shop = await getCurrentShop();
+  const scoped = { ...payload, href: withShop(shop.slug, payload.href) };
   const subscriptions = await prisma.pushSubscription.findMany({ where: { userId } });
   await Promise.all(
     subscriptions.map(async (subscription) => {
       try {
         await webpush.sendNotification(
           { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
-          JSON.stringify(payload),
+          JSON.stringify(scoped),
           { TTL: 60 * 60 },
         );
       } catch (error) {

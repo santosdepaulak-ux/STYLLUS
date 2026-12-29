@@ -17,5 +17,6 @@ if (!process.env.DATABASE_URL.startsWith("postgres")) {
 
 run("node", ["scripts/sync-db-provider.mjs"]);
 run("pnpm", ["exec", "prisma", "generate"]);
+run("node", ["scripts/prepare-multi-shop.mjs"]);
 run("pnpm", ["exec", "prisma", "db", "push"]);
 run("pnpm", ["exec", "tsx", "prisma/seed.ts"]);

@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { PlansBoard } from "@/components/admin/plans-board";
 import { getFeatures } from "@/lib/features";
@@ -8,9 +9,9 @@ import { requireAdmin } from "@/lib/session";
 
 export default async function AdminPlansPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
   const features = await getFeatures();
-  if (!features.plans) redirect("/admin/configuracoes");
+  if (!features.plans) redirect(await shopPath("/admin/configuracoes"));
 
   await expireSubscriptions();
   const [plans, services, subscriptions] = await Promise.all([

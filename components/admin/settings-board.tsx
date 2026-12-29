@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/tenant/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,7 +85,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function SettingsBoard({
   initial,
   services,
+  brand,
 }: {
+  brand?: React.ReactNode;
   initial: SettingsState;
   services: { id: string; name: string }[];
 }) {
@@ -165,6 +167,7 @@ export function SettingsBoard({
         <h1 className="text-4xl">Configurações</h1>
         <p className="text-sm text-muted">Escolha como o sistema funciona para os clientes.</p>
       </div>
+      {brand}
 
       <div className="grid gap-3">
         {MODES.map((mode) => {

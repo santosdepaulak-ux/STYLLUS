@@ -20,13 +20,13 @@ describe("admin cancel reason", () => {
   let adminId = "";
 
   beforeAll(async () => {
-    const service = await prisma.service.findUnique({ where: { slug: "cabelo" } });
+    const service = await prisma.service.findFirst({ where: { slug: "cabelo" } });
     const admin = await prisma.user.findFirst({ where: { role: "ADMIN" } });
     if (!service || !admin) throw new Error("Seed the database before running tests.");
     serviceId = service.id;
     adminId = admin.id;
     const user = await prisma.user.upsert({
-      where: { phone },
+      where: { shopId_phone: { shopId: "default", phone } },
       update: {},
       create: {
         name: "Cliente Motivo",
@@ -45,7 +45,10 @@ describe("admin cancel reason", () => {
   });
 
   it("requires a reason when the admin cancels and stores it for the client", async () => {
-    const dateISO = nextOpenDate();
+    let dateISO = nextOpenDate();
+    while (weekdayOfISO(dateISO) === 0 || (await prisma.dayOff.findFirst({ where: { date: new Date(`${dateISO}T00:00:00.000Z`) } }))) {
+      dateISO = addDaysISO(dateISO, 1);
+    }
     const startMin = 540;
     await prisma.appointment.deleteMany({
       where: { date: new Date(`${dateISO}T00:00:00.000Z`), startMin },

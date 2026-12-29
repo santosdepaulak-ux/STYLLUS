@@ -11,7 +11,7 @@ async function nextOpenDate(closedWeekdays: string): Promise<string> {
   let date = addDaysISO(todayISO(), 1);
   while (
     isClosedWeekday(weekdayOfISO(date), closedWeekdays) ||
-    (await prisma.dayOff.findUnique({ where: { date: dateOnly(date) } }))
+    (await prisma.dayOff.findFirst({ where: { date: dateOnly(date) } }))
   ) {
     date = addDaysISO(date, 1);
   }
@@ -24,14 +24,14 @@ describe("duplicate booking", () => {
   let userIds: string[] = [];
 
   beforeAll(async () => {
-    const service = await prisma.service.findUnique({ where: { slug: "cabelo" } });
+    const service = await prisma.service.findFirst({ where: { slug: "cabelo" } });
     if (!service) throw new Error("Seed the database before running tests.");
     serviceId = service.id;
     const pinHash = await bcrypt.hash("1234", 10);
     userIds = [];
     for (const [index, phone] of phones.entries()) {
       const user = await prisma.user.upsert({
-        where: { phone },
+        where: { shopId_phone: { shopId: "default", phone } },
         update: {},
         create: { name: `Cliente Teste ${index + 1}`, phone, pinHash, role: "CLIENT" },
       });

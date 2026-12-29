@@ -1,5 +1,7 @@
 "use server";
 
+import { shopPath } from "@/lib/tenant";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -26,24 +28,24 @@ function revalidateOrders() {
 
 export async function buyProductAction(formData: FormData) {
   const user = await requireUser();
-  if (!user) redirect("/entrar");
+  if (!user) redirect(await shopPath("/entrar"));
   const parsed = buySchema.safeParse({
     productId: formData.get("productId"),
     method: formData.get("method"),
   });
-  if (!parsed.success) redirect("/loja");
+  if (!parsed.success) redirect(await shopPath("/loja"));
 
   const features = await getFeatures();
-  if (!features.shop) redirect("/loja");
+  if (!features.shop) redirect(await shopPath("/loja"));
 
   const product = await prisma.product.findFirst({ where: { id: parsed.data.productId, active: true } });
-  if (!product) redirect("/loja");
+  if (!product) redirect(await shopPath("/loja"));
 
   const reserved = await prisma.product.updateMany({
     where: { id: product.id, stock: { gt: 0 } },
     data: { stock: { decrement: 1 } },
   });
-  if (reserved.count === 0) redirect(`/loja?esgotado=${product.id}`);
+  if (reserved.count === 0) redirect(await shopPath(`/loja?esgotado=${product.id}`));
 
   await prisma.shopOrder.create({
     data: {
@@ -63,7 +65,7 @@ export async function buyProductAction(formData: FormData) {
   revalidateOrders();
 
   const message = parsed.data.method === "PIX" ? pixPaidMessage(product.name) : cardPurchaseMessage(product.name);
-  redirect(whatsappHref(await getShopWhatsapp(), message));
+  redirect(await shopPath(whatsappHref(await getShopWhatsapp(), message)));
 }
 
 export async function updateOrderStatusAction(orderId: string, status: "PAID" | "CANCELED"): Promise<ActionResult> {

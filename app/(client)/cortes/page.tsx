@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { CutsBrowser } from "@/components/client/cuts-browser";
@@ -9,10 +10,10 @@ import { requireUser } from "@/lib/session";
 
 export default async function CutsPage() {
   const user = await requireUser();
-  if (!user) redirect("/entrar");
-  if (user.role === "ADMIN") redirect("/admin/cortes");
+  if (!user) redirect(await shopPath("/entrar"));
+  if (user.role === "ADMIN") redirect(await shopPath("/admin/cortes"));
   const features = await getFeatures();
-  if (!features.catalog) redirect(features.profile ? "/perfil" : "/agendar");
+  if (!features.catalog) redirect(await shopPath(features.profile ? "/perfil" : "/agendar"));
   const shopWhatsapp = await getShopWhatsapp();
   const cuts = await prisma.haircut.findMany({
     where: { active: true },

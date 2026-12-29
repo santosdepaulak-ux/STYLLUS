@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { getCurrentShop, shopPath } from "@/lib/tenant";
+import Link from "@/components/tenant/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, Clock, MapPin, Navigation } from "lucide-react";
 import { InstagramIcon, WhatsappIcon } from "@/components/brand/social-icons";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ShopInfoPage({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   const features = await getFeatures();
-  if (!features.home) redirect(features.profile ? "/perfil" : "/agendar");
+  if (!features.home) redirect(await shopPath(features.profile ? "/perfil" : "/agendar"));
   const { aba } = await searchParams;
   const tab = aba === "servicos" ? "servicos" : "informacoes";
 
@@ -58,7 +59,7 @@ export default async function ShopInfoPage({ searchParams }: { searchParams: Pro
 }
 
 async function InfoTab() {
-  const shop = await getShopProfile();
+  const [shop, brand] = await Promise.all([getShopProfile(), getCurrentShop()]);
   const today = WEEKDAY_SHORT[weekdayOfISO(todayISO())];
 
   return (
@@ -80,7 +81,7 @@ async function InfoTab() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-2xl"><MapPin className="size-5 text-red" aria-hidden /> Endereço</h2>
+        <h2 className="flex items-center gap-2 text-2xl"><MapPin className="size-5 text-accent" aria-hidden /> Endereço</h2>
         {shop.mapEmbedUrl ? (
           <>
             <p className="text-ink">{shop.addressLine}</p>
@@ -109,7 +110,7 @@ async function InfoTab() {
         <div className="grid gap-2 sm:grid-cols-2">
           <a
             className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-surface px-4 text-ink hover:border-blue"
-            href={whatsappHref(shop.whatsapp, "Olá! Vim pelo app da SUA MARCA.")}
+            href={whatsappHref(shop.whatsapp, `Olá! Vim pelo app da ${brand.name}.`)}
             target="_blank"
             rel="noreferrer"
           >
@@ -122,7 +123,7 @@ async function InfoTab() {
               target="_blank"
               rel="noreferrer"
             >
-              <InstagramIcon className="size-5 text-red" /> {shop.instagramHandle}
+              <InstagramIcon className="size-5 text-accent" /> {shop.instagramHandle}
             </a>
           )}
         </div>

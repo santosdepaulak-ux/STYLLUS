@@ -1,3 +1,4 @@
+import { shopPath } from "@/lib/tenant";
 import { redirect } from "next/navigation";
 import { OrdersBoard } from "@/components/admin/orders-board";
 import { ShopBoard } from "@/components/admin/shop-board";
@@ -7,9 +8,9 @@ import { requireAdmin } from "@/lib/session";
 
 export default async function AdminShopPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect("/perfil");
+  if (!admin) redirect(await shopPath("/perfil"));
   const features = await getFeatures();
-  if (!features.shop) redirect("/admin/configuracoes");
+  if (!features.shop) redirect(await shopPath("/admin/configuracoes"));
 
   const [products, orders] = await Promise.all([
     prisma.product.findMany({ orderBy: { createdAt: "desc" } }),

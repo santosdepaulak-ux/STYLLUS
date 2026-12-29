@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { shopPath } from "@/lib/tenant";
+import Link from "@/components/tenant/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PaymentBadge, paymentMethodLabel } from "@/components/ui/payment-badge";
@@ -11,11 +12,11 @@ import { requireUser } from "@/lib/session";
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ esgotado?: string }> }) {
   const params = await searchParams;
   const user = await requireUser();
-  if (!user) redirect("/entrar");
-  if (user.role === "ADMIN") redirect("/admin/loja");
+  if (!user) redirect(await shopPath("/entrar"));
+  if (user.role === "ADMIN") redirect(await shopPath("/admin/loja"));
 
   const features = await getFeatures();
-  if (!features.shop) redirect(features.profile ? "/perfil" : "/agendar");
+  if (!features.shop) redirect(await shopPath(features.profile ? "/perfil" : "/agendar"));
 
   const [products, orders] = await Promise.all([
     prisma.product.findMany({

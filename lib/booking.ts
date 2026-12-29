@@ -30,7 +30,7 @@ export async function assertSlotBookable(dateISO: string, startMin: number, now:
   if (isClosedWeekday(weekdayOfISO(dateISO), settings.closedWeekdays)) {
     return { ok: false as const, error: "A barbearia está fechada neste dia." };
   }
-  const dayOff = await prisma.dayOff.findUnique({ where: { date: dateOnly(dateISO) } });
+  const dayOff = await prisma.dayOff.findFirst({ where: { date: dateOnly(dateISO) } });
   if (dayOff) {
     return { ok: false as const, error: "Este dia está marcado como folga." };
   }
@@ -39,8 +39,8 @@ export async function assertSlotBookable(dateISO: string, startMin: number, now:
   }
 
   const day = dateOnly(dateISO);
-  const blocked = await prisma.blockedSlot.findUnique({
-    where: { date_startMin: { date: day, startMin } },
+  const blocked = await prisma.blockedSlot.findFirst({
+    where: { date: day, startMin },
   });
   if (blocked) {
     return { ok: false as const, error: "Este horário está bloqueado." };

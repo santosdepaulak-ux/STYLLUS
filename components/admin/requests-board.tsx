@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import { Button } from "@/components/ui/button";
 import { formatMinutes, formatShortDate } from "@/lib/datetime";
 import { formatBRL } from "@/lib/money";

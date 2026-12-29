@@ -1,8 +1,10 @@
 "use client";
+import { useShop } from "@/components/tenant/shop-context";
+import { withShop } from "@/lib/shop-path";
 
-import Link from "next/link";
+import Link from "@/components/tenant/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import { ChevronLeft, ChevronRight, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +57,7 @@ export function FinanceBoard(props: {
   categories: string[];
 }) {
   const router = useRouter();
+  const { slug } = useShop();
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState(props.categories[0] ?? "Outros");
   const [amount, setAmount] = useState("");
@@ -70,7 +73,7 @@ export function FinanceBoard(props: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-4xl">Finanças</h1>
         <Button asChild variant="outline">
-          <a href={`/api/admin/financas?mes=${props.monthKey}`}>
+          <a href={withShop(slug, `/api/admin/financas?mes=${props.monthKey}`)}>
             <Download className="h-4 w-4" aria-hidden />
             Exportar planilha
           </a>

@@ -12,7 +12,7 @@ pnpm exec prisma db seed
 pnpm dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:3000](http://localhost:3000) para criar uma barbearia ou [http://localhost:3000/demo](http://localhost:3000/demo) para a barbearia de demonstração.
 
 Administrador de teste (troque no primeiro acesso):
 
@@ -23,6 +23,12 @@ Administrador de teste (troque no primeiro acesso):
 O telefone do administrador continua cadastrado como `(44) 99999-0001` para contato, mas o acesso é pelo usuário `admin`. Clientes seguem entrando com telefone e PIN numérico.
 
 O seed também cria os 4 serviços e 32 cortes.
+
+## Várias barbearias
+
+Cada barbearia tem o próprio link (`/nome-da-barbearia`) e os dados ficam separados pela coluna `shopId`, aplicada automaticamente pelo cliente `prisma` em `lib/prisma.ts`. Novas barbearias começam com 7 dias de teste. O nome, a logo e a cor ficam em `/nome-da-barbearia/admin/configuracoes`.
+
+O painel do dono da plataforma, BARBERK GESTÃO, fica em `/plataforma` e exige a variável `PLATFORM_ADMIN_PASSWORD` (mínimo de 8 caracteres). Nele você acompanha o lucro e o movimento de cada barbearia, registra mensalidades, libera ou suspende o acesso e ajusta preços, dias de teste e avisos.
 
 ## Scripts
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/tenant/link";
 import { PlanStatus } from "@/components/client/plan-status";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/money";

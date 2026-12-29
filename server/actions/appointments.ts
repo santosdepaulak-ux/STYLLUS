@@ -171,12 +171,15 @@ export async function adminCreateAppointmentAction(input: unknown): Promise<Acti
   }
 
   let userId = parsed.data.clientId;
+  if (userId && !(await prisma.user.findFirst({ where: { id: userId, role: "CLIENT" }, select: { id: true } }))) {
+    return { ok: false, error: "Cliente não encontrado." };
+  }
   if (!userId) {
     const phone = parsed.data.clientPhone ? normalizePhone(parsed.data.clientPhone) : null;
     if (!parsed.data.clientName || !phone || !parsed.data.clientPin) {
       return { ok: false, error: "Informe o cliente existente ou nome, telefone e PIN do novo cliente." };
     }
-    const existing = await prisma.user.findUnique({ where: { phone } });
+    const existing = await prisma.user.findFirst({ where: { phone } });
     if (existing) {
       userId = existing.id;
     } else {
@@ -332,8 +335,8 @@ export async function toggleBlockSlotAction(dateISO: string, startMin: number): 
 
   const { dateOnly } = await import("@/lib/datetime");
   const day = dateOnly(dateISO);
-  const existing = await prisma.blockedSlot.findUnique({
-    where: { date_startMin: { date: day, startMin } },
+  const existing = await prisma.blockedSlot.findFirst({
+    where: { date: day, startMin },
   });
 
   if (existing) {

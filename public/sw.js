@@ -1,5 +1,5 @@
-const CACHE = "sua-marca-v1";
-const PRECACHE = ["/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "barbearia-v3";
+const PRECACHE = ["/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/brand/barberk/manifest.json", "/brand/barberk/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "SUA MARCA", body: "", href: "/" };
+  let data = { title: "Barbearia", body: "", href: "/" };
   try {
     data = { ...data, ...event.data.json() };
   } catch {

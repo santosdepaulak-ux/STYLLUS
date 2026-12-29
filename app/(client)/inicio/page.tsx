@@ -1,5 +1,7 @@
-import Link from "next/link";
+import { getCurrentShop, shopPath } from "@/lib/tenant";
+import Link from "@/components/tenant/link";
 import { redirect } from "next/navigation";
+import { Logo } from "@/components/brand/logo";
 import { Info } from "lucide-react";
 import { InstagramIcon, WhatsappIcon } from "@/components/brand/social-icons";
 import { getFeatures } from "@/lib/features";
@@ -14,10 +16,10 @@ export const dynamic = "force-dynamic";
 
 export default async function HomeTabPage() {
   const user = await requireUser();
-  if (!user) redirect("/entrar");
+  if (!user) redirect(await shopPath("/entrar"));
   const features = await getFeatures();
-  if (!features.home) redirect(features.profile ? "/perfil" : "/agendar");
-  const shop = await getShopProfile();
+  if (!features.home) redirect(await shopPath(features.profile ? "/perfil" : "/agendar"));
+  const [shop, brand] = await Promise.all([getShopProfile(), getCurrentShop()]);
   const firstName = user.name?.split(" ")[0];
 
   return (
@@ -28,16 +30,16 @@ export default async function HomeTabPage() {
       />
       <div className="relative mx-auto flex max-w-md flex-col items-center gap-6 animate-rise">
         <div className="rounded-3xl border border-line bg-white/90 px-6 py-5 shadow-[0_10px_30px_-18px_rgba(0,0,0,.45)] backdrop-blur">
-          <span role="img" aria-label="SUA MARCA" className="brand-wordmark brand-wordmark-home"><span>SUA</span><span>MARCA</span></span>
+          <Logo variant="home" />
         </div>
         <div className="text-center">
-          <h1 className="text-4xl">SUA MARCA</h1>
+          <h1 className="text-4xl">{brand.name}</h1>
           {firstName && <p className="text-sm text-muted">Olá, {firstName}! Que bom te ver por aqui.</p>}
-          <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-red)_0_8px,#fff_8px_12px,var(--color-blue)_12px_20px,#fff_20px_24px)]" aria-hidden />
+          <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-[repeating-linear-gradient(135deg,var(--accent)_0_8px,#fff_8px_12px,var(--brand)_12px_20px,#fff_20px_24px)]" aria-hidden />
         </div>
 
         <nav className="grid w-full gap-3" aria-label="Atalhos da barbearia">
-          <a className={BUTTON} href={whatsappHref(shop.whatsapp, "Olá! Vim pelo app da SUA MARCA.")} target="_blank" rel="noreferrer">
+          <a className={BUTTON} href={whatsappHref(shop.whatsapp, `Olá! Vim pelo app da ${brand.name}.`)} target="_blank" rel="noreferrer">
             <WhatsappIcon />
             <span className="flex-1 text-center text-base font-medium">WhatsApp</span>
             <span className="size-6" aria-hidden />

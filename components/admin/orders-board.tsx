@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/tenant/navigation";
 import { Button } from "@/components/ui/button";
 import { PaymentBadge, paymentMethodLabel } from "@/components/ui/payment-badge";
 import { formatBRL } from "@/lib/money";

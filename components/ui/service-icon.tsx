@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { resolveServiceIcon, type ServiceIconId } from "@/lib/service-icons";
 
 const INK = "var(--color-ink)";
-const BLUE = "var(--color-blue)";
-const RED = "var(--color-red)";
+const BLUE = "var(--brand)";
+const RED = "var(--accent)";
 
 type Parts = { hair: boolean; beard: boolean; brows: boolean; chemical?: boolean; kid?: boolean; tool?: boolean };
 

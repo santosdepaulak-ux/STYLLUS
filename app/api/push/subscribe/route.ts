@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Inscrição inválida" }, { status: 400 });
 
   await prisma.pushSubscription.upsert({
-    where: { endpoint: parsed.data.endpoint },
+    where: { shopId_endpoint: { shopId: user.shopId, endpoint: parsed.data.endpoint } },
     update: { userId: user.id, p256dh: parsed.data.keys.p256dh, auth: parsed.data.keys.auth },
     create: {
       userId: user.id,

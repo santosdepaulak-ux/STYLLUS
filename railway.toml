@@ -6,5 +6,5 @@ buildCommand = "pnpm install --frozen-lockfile --prod=false && pnpm build"
 preDeployCommand = ["pnpm db:prepare"]
 startCommand = "pnpm start:prod"
 restartPolicyType = "ON_FAILURE"
-healthcheckPath = "/entrar"
+healthcheckPath = "/api/health"
 healthcheckTimeout = 180

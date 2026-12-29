@@ -18,11 +18,13 @@ export function buildAppointmentICS(input: {
   endMin: number;
   serviceName: string;
   clientName: string;
+  shopName?: string;
 }): string {
   const start = zonedStart(input.dateISO, input.startMin);
   const end = zonedStart(input.dateISO, input.endMin);
   const stamp = toICSDate(new Date());
-  const summary = `SUA MARCA — ${input.serviceName}`;
+  const shopName = (input.shopName || "SUA MARCA").replace(/[\r\n,;]/g, " ");
+  const summary = `${shopName} — ${input.serviceName}`;
   const description = `Agendamento de ${input.clientName} às ${formatMinutes(input.startMin)}.`;
 
   return [
@@ -38,7 +40,7 @@ export function buildAppointmentICS(input: {
     `DTEND:${toICSDate(end)}`,
     `SUMMARY:${summary}`,
     `DESCRIPTION:${description}`,
-    "LOCATION:SUA MARCA",
+    `LOCATION:${shopName}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",

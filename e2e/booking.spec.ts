@@ -4,7 +4,7 @@ test("cliente se cadastra e agenda um horário", async ({ page, browser }) => {
   const suffix = String(Date.now()).slice(-8);
   const phone = `(44) 9${suffix.slice(0, 4)}-${suffix.slice(4)}`;
 
-  await page.goto("/cadastro");
+  await page.goto("/demo/cadastro");
   await page.getByLabel("Nome").fill("Cliente E2E");
   await page.getByLabel("Telefone").fill(phone);
   await page.getByLabel("PIN", { exact: true }).fill("4321");
@@ -35,16 +35,16 @@ test("cliente se cadastra e agenda um horário", async ({ page, browser }) => {
 
   const adminContext = await browser.newContext();
   const admin = await adminContext.newPage();
-  await admin.goto("/entrar");
+  await admin.goto("/demo/entrar");
   await admin.getByLabel("Telefone ou usuário").fill("admin");
   await admin.getByLabel("PIN").fill("0000");
   await admin.getByRole("button", { name: "Entrar" }).click();
   await expect(admin).toHaveURL(/\/admin\/agenda/);
-  await admin.goto("/admin/pedidos");
+  await admin.goto("/demo/admin/pedidos");
   await admin.getByRole("button", { name: "Aceitar" }).first().click();
   await expect(admin.getByText("Pedido aceito.")).toBeVisible();
 
-  await page.goto("/perfil");
+  await page.goto("/demo/perfil");
   await expect(page.getByText("PRÓXIMO AGENDAMENTO")).toBeVisible();
   await adminContext.close();
 });

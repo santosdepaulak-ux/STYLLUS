@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Browsers only read the web app manifest when it is inside <head>.
+  htmlLimitedBots: /.*/,
   serverExternalPackages: ["better-sqlite3", "@prisma/adapter-better-sqlite3"],
   images: {
     remotePatterns: [

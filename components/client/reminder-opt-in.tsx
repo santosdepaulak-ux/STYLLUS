@@ -1,4 +1,5 @@
 "use client";
+import { shopFetch } from "@/components/tenant/navigation";
 
 import { useEffect, useState } from "react";
 import { BellRing } from "lucide-react";
@@ -57,7 +58,7 @@ export function ReminderOptIn({ publicKey }: { publicKey: string | null }) {
         userVisibleOnly: true,
         applicationServerKey: base64ToUint8Array(publicKey),
       });
-      const response = await fetch("/api/push/subscribe", {
+      const response = await shopFetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(subscription.toJSON()),

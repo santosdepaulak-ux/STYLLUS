@@ -8,7 +8,7 @@ function nextOpenISO(): string {
 }
 
 async function register(page: import("@playwright/test").Page, name: string, phone: string) {
-  await page.goto("/cadastro");
+  await page.goto("/demo/cadastro");
   await page.getByLabel("Nome").fill(name);
   await page.getByLabel("Telefone").fill(phone);
   await page.getByLabel("PIN", { exact: true }).fill("2468");
@@ -53,7 +53,7 @@ test("dois clientes não reservam o mesmo horário e o cancelamento libera a vag
   const body = (await second.json()) as { error: string };
   expect(body.error).toContain("reservado");
 
-  await pageA.goto("/perfil");
+  await pageA.goto("/demo/perfil");
   await expect(pageA.getByText("PEDIDO AGUARDANDO")).toBeVisible();
   await pageA.getByRole("button", { name: "Cancelar" }).click();
   await pageA.getByRole("button", { name: "Confirmar cancelamento" }).click();

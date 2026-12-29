@@ -32,7 +32,7 @@ export async function getDayAvailability(
   const weekdayClosed = isClosedWeekday(weekdayOfISO(isoDate), shop.closedWeekdays);
   const past = isPastDate(isoDate, now);
   const day = dateOnly(isoDate);
-  const dayOff = await prisma.dayOff.findUnique({ where: { date: day } });
+  const dayOff = await prisma.dayOff.findFirst({ where: { date: day } });
   const closed = weekdayClosed || Boolean(dayOff);
   const closedLabel = dayOff ? "Folga" : weekdayClosed ? "Fechado" : null;
 
