@@ -74,13 +74,11 @@ export async function platformLoginAction(password: unknown): Promise<ActionResu
     return { ok: false, error: "Senha incorreta." };
   }
   await startPlatformSession();
-  revalidatePath("/plataforma");
   return { ok: true, data: undefined };
 }
 
 export async function platformLogoutAction(): Promise<void> {
   await endPlatformSession();
-  revalidatePath("/plataforma");
 }
 
 function refresh() {

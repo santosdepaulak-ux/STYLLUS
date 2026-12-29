@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PlatformBoard, PlatformLogin } from "@/components/platform/platform-board";
 import { formatMonthTitle, todayISO } from "@/lib/datetime";
@@ -7,7 +8,16 @@ import { monthKey, parseMonth, shiftMonth } from "@/server/queries/finance";
 import { getPlatformDashboard } from "@/server/queries/platform";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Plataforma", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "BARBERK GESTÃO",
+  description: "Painel de gestão das barbearias.",
+  applicationName: "BARBERK GESTÃO",
+  manifest: "/brand/barberk/manifest.json",
+  appleWebApp: { capable: true, title: "BARBERK", statusBarStyle: "default" },
+  robots: { index: false },
+};
+
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function PlatformPage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   if ((await requestShop()).slug) notFound();

@@ -32,10 +32,18 @@ export async function generateMetadata(): Promise<Metadata> {
       title: name,
       statusBarStyle: "black-translucent",
     },
-    icons: {
-      icon: shop?.logoUrl || "/icons/icon-192.png",
-      apple: shop?.logoUrl || "/icons/icon-192.png",
-    },
+    icons: shop
+      ? {
+          icon: [{ url: "/favicon.ico", sizes: "any" }, shop.logoUrl || "/icons/icon-192.png"],
+          apple: shop.logoUrl || "/icons/icon-192.png",
+        }
+      : {
+          icon: [
+            { url: "/brand/barberk/mark.svg", type: "image/svg+xml" },
+            { url: "/brand/barberk/favicon-64.png", sizes: "64x64", type: "image/png" },
+          ],
+          apple: "/brand/barberk/apple-touch-icon.png",
+        },
   };
 }
 

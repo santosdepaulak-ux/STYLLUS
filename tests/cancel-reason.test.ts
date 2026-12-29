@@ -45,7 +45,10 @@ describe("admin cancel reason", () => {
   });
 
   it("requires a reason when the admin cancels and stores it for the client", async () => {
-    const dateISO = nextOpenDate();
+    let dateISO = nextOpenDate();
+    while (weekdayOfISO(dateISO) === 0 || (await prisma.dayOff.findFirst({ where: { date: new Date(`${dateISO}T00:00:00.000Z`) } }))) {
+      dateISO = addDaysISO(dateISO, 1);
+    }
     const startMin = 540;
     await prisma.appointment.deleteMany({
       where: { date: new Date(`${dateISO}T00:00:00.000Z`), startMin },

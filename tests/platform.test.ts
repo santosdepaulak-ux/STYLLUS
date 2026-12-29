@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { existsSync, readFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 import { BRAND_PALETTE, BRAND_THEMES, isReadablePrimary, isVisibleAccent } from "../lib/brand-colors";
 import { todayISO } from "../lib/datetime";
@@ -42,5 +43,14 @@ describe("platform dashboard", () => {
     expect(demo?.revenueCents).toBe(own.revenueCents);
     expect(demo?.expensesCents).toBe(own.expensesCents);
     expect(demo?.profitCents).toBe(own.profitCents);
+  });
+});
+
+describe("platform app manifest", () => {
+  it("opens the platform dashboard with the BARBERK GESTÃO icons", () => {
+    const manifest = JSON.parse(readFileSync("public/brand/barberk/manifest.json", "utf8"));
+    expect(manifest.name).toBe("BARBERK GESTÃO");
+    expect(manifest.start_url).toBe("/plataforma");
+    for (const icon of manifest.icons) expect(existsSync(`public${icon.src}`)).toBe(true);
   });
 });

@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { InstallAppButton } from "@/components/layout/install-app-button";
+import { PlatformLogo } from "@/components/platform/platform-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,23 +71,25 @@ function Stat({ label, value, tone }: { label: string; value: string | number; t
 }
 
 export function PlatformLogin({ configured }: { configured: boolean }) {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   return (
     <form
-      className="w-full max-w-sm space-y-4 rounded-2xl border border-line p-6 shadow-sm"
+      className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-sm"
       onSubmit={async (event) => {
         event.preventDefault();
         setLoading(true);
         const result = await platformLoginAction(password);
-        setLoading(false);
-        if (!result.ok) setError(result.error);
-        else router.refresh();
+        if (!result.ok) {
+          setLoading(false);
+          setError(result.error);
+          return;
+        }
+        window.location.assign("/plataforma");
       }}
     >
-      <h1 className="text-4xl">Plataforma</h1>
+      <h1 className="flex justify-center pb-2"><PlatformLogo variant="vertical" className="w-60" /></h1>
       {configured ? (
         <>
           <div className="space-y-2">
@@ -426,12 +430,15 @@ export function PlatformBoard({
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-5xl">Painel geral</h1>
-          <p className="text-sm text-muted">Acompanhe todas as barbearias, o movimento delas e o seu faturamento.</p>
+      <header className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0"><PlatformLogo className="w-56 sm:w-72" /></h1>
+          <div className="flex shrink-0 items-center gap-2">
+            <InstallAppButton />
+            <Button variant="outline" onClick={async () => { await platformLogoutAction(); window.location.assign("/plataforma"); }}>Sair</Button>
+          </div>
         </div>
-        <Button variant="outline" onClick={async () => { await platformLogoutAction(); router.refresh(); }}>Sair</Button>
+        <p className="text-sm text-muted">Acompanhe todas as barbearias, o movimento delas e o seu faturamento.</p>
       </header>
 
       <div className="flex flex-wrap items-center gap-2">

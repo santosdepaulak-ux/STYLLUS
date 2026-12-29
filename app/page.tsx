@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OpenShopForm } from "@/components/platform/open-shop-form";
+import { PlatformLogo } from "@/components/platform/platform-logo";
 import { Button } from "@/components/ui/button";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { getFeatures } from "@/lib/features";
 import { whatsappHref } from "@/lib/phone";
 import { requireUser } from "@/lib/session";
-import { PLATFORM_NAME, requestShop, shopPath, SUPPORT_WHATSAPP } from "@/lib/tenant";
+import { requestShop, shopPath, SUPPORT_WHATSAPP } from "@/lib/tenant";
 
 export default async function HomePage() {
   const { shop } = await requestShop();
@@ -28,8 +29,8 @@ export default async function HomePage() {
       <div className="relative z-10 w-full max-w-lg animate-rise">
         <div className="auth-card space-y-6">
           <header className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue">{PLATFORM_NAME}</p>
-            <h1 className="mt-2 text-5xl">O sistema da sua barbearia</h1>
+            <PlatformLogo className="mx-auto w-64" />
+            <h1 className="mt-5 text-5xl">O sistema da sua barbearia</h1>
             <p className="mt-2 text-sm text-muted">
               Agenda online, loja, planos, fidelidade e finanças. Você cria o seu link e os seus clientes entram direto nele.
             </p>

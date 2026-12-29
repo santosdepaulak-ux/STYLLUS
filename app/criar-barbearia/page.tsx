@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CreateShopForm } from "@/components/platform/create-shop-form";
+import { PlatformLogo } from "@/components/platform/platform-logo";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { requestShop, shopPath } from "@/lib/tenant";
 
@@ -14,6 +15,7 @@ export default async function CreateShopPage() {
       <div className="auth-pole" aria-hidden />
       <div className="relative z-10 w-full max-w-md animate-rise">
         <div className="auth-card">
+          <PlatformLogo className="mx-auto mb-5 w-52" />
           <h1 className="text-center text-4xl">Criar minha barbearia</h1>
           <p className="mt-1 text-center text-sm text-muted">
             Você testa grátis por {platform.trialDays} dias. Depois ajusta logo, cores, serviços e horários.

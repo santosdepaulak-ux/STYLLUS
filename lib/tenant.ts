@@ -14,7 +14,7 @@ import { explicitShopId, requestShopSlug } from "@/lib/tenant-context";
 export const TRIAL_DAYS = 7;
 export const MONTH_DAYS = 30;
 export const SUPPORT_WHATSAPP = "5544991336474";
-export const PLATFORM_NAME = "Seu Sistema";
+export const PLATFORM_NAME = "BARBERK GESTÃO";
 
 const DAY = 24 * 60 * 60 * 1000;
 
